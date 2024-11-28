@@ -2,7 +2,6 @@
 //  ContentView.swift
 //  Hackleberry
 //
-//  Created by Joana Primo on 19/11/2024.
 //
 
 import SwiftUI
