@@ -2,8 +2,6 @@
 //  HackleberryApp.swift
 //  Hackleberry
 //
-//  Created by Joana Primo on 19/11/2024.
-//
 
 import SwiftUI
 
@@ -12,6 +10,7 @@ struct HackleberryApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .applyHackleberryTheme()
         }
     }
 }

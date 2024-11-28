@@ -12,7 +12,7 @@ struct MatchingQuestionComponent: View {
     @State private var selectedRightId: String? = nil
     @State private var connections: [String: String] = [:]
     @State private var validationMessage: String? = nil
-    private let boxHeight: CGFloat = 50 // Define a fixed height for uniformity
+    private let boxHeight: CGFloat = 50 // Define a fixed height
 
     var body: some View {
         if case let .matchingQuestion(_, explanation, leftColumnTitle, rightColumnTitle, leftColumn, rightColumn, _) = question {
@@ -64,7 +64,7 @@ struct MatchingQuestionComponent: View {
                     .frame(maxWidth: .infinity)
                 }
 
-                // Connections and Validation
+                // show connection for debugging
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Connections:")
                         .font(.headline)

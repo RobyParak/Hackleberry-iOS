@@ -61,4 +61,17 @@ struct MatchingRightColumnAnswer : Identifiable {
     let matchId: String
 }
 
+struct DropdownOption: Identifiable {
+    let id: String
+    let text: String
+    let isCorrect: Bool
+}
+
+struct DropdownApiResponse {
+    let id: String
+    let explanation: String
+    let codeBlockText: String
+    let options: [DropdownOption]
+    let type: String
+}
 
