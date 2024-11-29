@@ -195,6 +195,9 @@
 			);
 			mainGroup = 99693D302CED100B0008110F;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				99CB89A72CF8ACAD003640A8 /* XCRemoteSwiftPackageReference "Splash" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 99693D3A2CED100B0008110F /* Products */;
 			projectDirPath = "";
@@ -552,6 +555,17 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		99CB89A72CF8ACAD003640A8 /* XCRemoteSwiftPackageReference "Splash" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/JohnSundell/Splash";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.16.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
 	};
 	rootObject = 99693D312CED100B0008110F /* Project object */;
 }
