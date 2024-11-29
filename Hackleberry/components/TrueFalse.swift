@@ -72,8 +72,8 @@ struct QuestionPreview {
     static let sampleJSON = """
     {
         "id": "346a333a-2053-4489-aadf-d966d387b917",
-        "questionText": null,
-        "codeBlockText": "using System;\\n\\nclass Example\\n{\\n    static void Main()\\n    {\\n        Console.WriteLine(\\\"Hello, World!\\\");\\n    }\\n}",
+        "questionText": "Is this a java code snippet?",
+        "codeBlockText": "public class Main {\\n\\n    public static void main(String[] args) {\\n        System.out.println(\\\"Hello, World!\\\");\\n    }\\n}",
         "explanation": "Eaque aut at.",
         "questionType": "TrueFalse",
         "answerOptions": [

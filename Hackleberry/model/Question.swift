@@ -52,6 +52,36 @@ enum Question: Decodable {
         rightColumn: [MatchingRightColumnAnswer],
         type: QuestionTypeEnums
     )
+    
+    var questionText: String? {
+           switch self {
+           case .multipleChoiceQuestion(_, _, _, let questionText, _, _):
+               return questionText
+           case .trueFalseQuestion(_, let questionText, _, _, _, _):
+               return questionText
+           case .dragAndDropQuestion(_, _, _, let questionText, _, _):
+               return questionText
+           case .matchingQuestion:
+               return nil // Matching questions don't have `questionText`
+           case .dropdownQuestion:
+               return nil // Dropdown questions don't have `questionText`
+           }
+       }
+
+       var codeBlockText: String? {
+           switch self {
+           case .multipleChoiceQuestion(_, _, let codeBlockText, _, _, _):
+               return codeBlockText
+           case .trueFalseQuestion(_, _, let codeBlockText, _, _, _):
+               return codeBlockText
+           case .dragAndDropQuestion(_, _, let codeBlockText, _, _, _):
+               return codeBlockText
+           case .matchingQuestion:
+               return nil // Matching questions don't have `codeBlockText`
+           case .dropdownQuestion(_, _, let codeBlockText, _, _):
+               return codeBlockText
+           }
+       }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
