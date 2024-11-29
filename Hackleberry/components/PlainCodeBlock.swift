@@ -21,24 +21,26 @@ struct PlainCodeBlock: View {
     let codeText: String
 
     var body: some View {
-        ScrollView(.horizontal) {
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(codeText.split(separator: "\n"), id: \.self) { line in
-                    HStack(alignment: .top, spacing: 0) {
-                        ForEach(parseJavaCode(String(line)), id: \.self) { styledText in
-                            HighlightedText(
-                                text: styledText.text,
-                                color: styledText.color,
-                                weight: styledText.weight
-                            )
+        ScrollView {
+            ScrollView(.horizontal) {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(codeText.split(separator: "\n"), id: \.self) { line in
+                        HStack(alignment: .top, spacing: 0) {
+                            ForEach(parseJavaCode(String(line)), id: \.self) { styledText in
+                                HighlightedText(
+                                    text: styledText.text,
+                                    color: styledText.color,
+                                    weight: styledText.weight
+                                )
+                            }
                         }
                     }
                 }
+                .font(.system(.body, design: .monospaced))
+                .padding()
+                .background(Color.black.opacity(0.9)) // Dark background, like IDEs
+                .cornerRadius(8)
             }
-            .font(.system(.body, design: .monospaced))
-            .padding()
-            .background(Color.black.opacity(0.9)) // Dark background, like IDEs
-            .cornerRadius(8)
         }
         .padding()
     }

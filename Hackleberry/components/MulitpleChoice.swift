@@ -11,49 +11,51 @@ struct MultipleChoice: View {
     @State private var shuffledAnswers: [MCQAnswer] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Multiple Choice Question:")
-                .font(.headline)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Multiple Choice Question:")
+                    .font(.headline)
 
-            if let questionText = extractQuestionText(from: question) {
-                Text(questionText)
-                    .font(.body)
-                    .padding(.bottom, 8)
-            }
+                if let questionText = extractQuestionText(from: question) {
+                    Text(questionText)
+                        .font(.body)
+                        .padding(.bottom, 8)
+                }
 
-            if let codeBlockText = extractCodeBlockText(from: question), !codeBlockText.isEmpty {
-                PlainCodeBlock(codeText: codeBlockText)
-            }
+                if let codeBlockText = extractCodeBlockText(from: question), !codeBlockText.isEmpty {
+                    PlainCodeBlock(codeText: codeBlockText)
+                }
 
-            Text("Answers:")
-                .font(.headline)
+                Text("Answers:")
+                    .font(.headline)
 
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(shuffledAnswers) { answer in
-                    Button(action: {
-                        selectedAnswer = answer
-                        feedback = (answer.isCorrect ?? false) ? "Correct" : "Not quite"
-                    }) {
-                        Text(answer.text)
-                            .font(.body)
-                            .padding()
-                            .frame(maxWidth: .infinity)
-                            .background(selectedAnswer?.id == answer.id ? Color.blue.opacity(0.2) : Color.gray.opacity(0.2))
-                            .foregroundColor(.black)
-                            .cornerRadius(8)
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(shuffledAnswers) { answer in
+                        Button(action: {
+                            selectedAnswer = answer
+                            feedback = (answer.isCorrect ?? false) ? "Correct" : "Not quite"
+                        }) {
+                            Text(answer.text)
+                                .font(.body)
+                                .padding()
+                                .frame(maxWidth: .infinity)
+                                .background(selectedAnswer?.id == answer.id ? Color.blue.opacity(0.2) : Color.gray.opacity(0.2))
+                                .foregroundColor(.black)
+                                .cornerRadius(8)
+                        }
                     }
                 }
-            }
 
-            if let feedback = feedback {
-                Text(feedback)
-                    .font(.subheadline)
-                    .foregroundColor(feedback == "Correct" ? .green : .red)
+                if let feedback = feedback {
+                    Text(feedback)
+                        .font(.subheadline)
+                        .foregroundColor(feedback == "Correct" ? .green : .red)
+                }
             }
-        }
-        .padding()
-        .onAppear {
-            setupQuestion()
+            .padding()
+            .onAppear {
+                setupQuestion()
+            }
         }
     }
 
