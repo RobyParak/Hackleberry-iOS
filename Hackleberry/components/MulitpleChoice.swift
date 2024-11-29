@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-struct MultipleChoiceCodeBlock: View {
+struct MultipleChoice: View {
     let question: Question
     @State private var selectedAnswer: MCQAnswer? = nil
     @State private var feedback: String? = nil
@@ -15,15 +15,14 @@ struct MultipleChoiceCodeBlock: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Multiple Choice Question:")
                 .font(.headline)
-            
-            if let codeBlockText = extractCodeBlockText(from: question), !codeBlockText.isEmpty {
-                PlainCodeBlock(codeText: codeBlockText)
-            }
-            
             if let questionText = extractQuestionText(from: question) {
                 Text(questionText)
                     .font(.body)
                     .padding(.bottom, 8)
+            }
+            
+            if let codeBlockText = extractCodeBlockText(from: question), !codeBlockText.isEmpty {
+                PlainCodeBlock(codeText: codeBlockText)
             }
             
             Text("Answers:")
@@ -64,7 +63,7 @@ struct MultipleChoiceCodeBlock: View {
 struct MultipleChoiceCodeBlock_Previews: PreviewProvider {
     static var previews: some View {
         if let question = MultipleChoicePreview.previewQuestion() {
-            MultipleChoiceCodeBlock(question: question)
+            MultipleChoice(question: question)
                 .previewLayout(.sizeThatFits)
         } else {
             Text("Failed to load preview question")
@@ -95,7 +94,12 @@ struct MultipleChoicePreview {
                     "isCorrect": false,
                     "id": "738f265a-69c9-46d8-8df9-732aa5759c4",
                     "text": "Memento mori."
-            }
+            },
+            {               
+                    "isCorrect": false,
+                    "id": "738f265a-69c9-46d8-8df9-732aa5759c2",
+                    "text": "Tudor"
+    },
         ]
     }
     """

@@ -1,10 +1,10 @@
 //
-//  TrueFalseCodeBlock.swift
+//  TrueFalse.swift
 //  Hackleberry
 
 import SwiftUI
 
-struct TrueFalseCodeBlock: View {
+struct TrueFalse: View {
     let question: Question
     @State private var selectedAnswer: MCQAnswer? = nil
     @State private var feedback: String? = nil
@@ -13,6 +13,11 @@ struct TrueFalseCodeBlock: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("True/False Question:")
                 .font(.headline)
+            if let questionText = extractQuestionText(from: question) {
+                Text(questionText)
+                    .font(.body)
+                    .padding(.bottom, 8)
+            }
             if let codeBlockText = extractCodeBlockText(from: question) {
                 PlainCodeBlock(codeText: codeBlockText)
             } else {
@@ -54,7 +59,7 @@ struct TrueFalseCodeBlock: View {
 struct TrueFalseCodeBlock_Previews: PreviewProvider {
     static var previews: some View {
         if let question = QuestionPreview.previewQuestion() {
-            TrueFalseCodeBlock(question: question)
+            TrueFalse(question: question)
                 .previewLayout(.sizeThatFits)
         } else {
             Text("Failed to load preview question")
