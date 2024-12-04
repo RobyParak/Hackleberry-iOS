@@ -192,16 +192,26 @@ struct MatchingRightColumnAnswer: Decodable, Identifiable {
     let text: String
     let matchId: String
 }
-struct DropdownOption: Decodable, Identifiable {
-    let id: String
-    let text: String
-    let isCorrect: Bool
-}
 
 struct DropdownApiResponse {
     let id: String
     let explanation: String
     let codeBlockText: String
-    let options: [DropdownOption]
+    let options: [Option]
     let type: String
+}
+
+struct DragAndDropApiResponse{
+    let id: String
+    let explanation: String
+    let codeBlockText: String
+    let options: [Option]
+    let type: String
+    
+}
+
+struct Option: Decodable, Identifiable {
+    let id: String
+    let text: String
+    let isCorrect: Bool
 }

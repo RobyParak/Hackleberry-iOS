@@ -4,7 +4,7 @@
 //
 import Foundation
 
-func checkAnswer(selectedOption: String?, options: [DropdownOption]) -> Bool? {
+func checkAnswer(selectedOption: String?, options: [Option]) -> Bool? {
     guard let selected = selectedOption else { return nil }
     return options.first(where: { $0.text == selected })?.isCorrect
 }
