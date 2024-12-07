@@ -57,10 +57,10 @@ struct DropdownQuestion_Previews: PreviewProvider {
             explanation: "The correct answer is 'void' because it specifies no return type.",
             codeBlockText: "public static **DROPDOWN** main(String[] args) { System.out.println(\"Hello, World!\"); }",
             options: [
-                DropdownOption(id: "1", text: "void", isCorrect: true),
-                DropdownOption(id: "2", text: "int", isCorrect: false),
-                DropdownOption(id: "3", text: "string", isCorrect: false),
-                DropdownOption(id: "4", text: "decimal", isCorrect: false)
+                Option(id: "1", text: "void", isCorrect: true),
+                Option(id: "2", text: "int", isCorrect: false),
+                Option(id: "3", text: "string", isCorrect: false),
+                Option(id: "4", text: "decimal", isCorrect: false)
             ],
             type: "DROPDOWN"
         )
