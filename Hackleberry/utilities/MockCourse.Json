@@ -1,0 +1,374 @@
+{
+  "id": "123e4567-e89b-12d3-a456-426614174001",
+  "name": "Java Fundamentals",
+  "programmingLanguage": "Java",
+  "teacherId": "teacher-uuid-12345",
+  "moduleIds": [
+    "module-001",
+    "module-002",
+    "module-003",
+    "module-004",
+    "module-005",
+    "module-006",
+    "module-007"
+  ],
+  "modules": [
+    {
+      "id": "module-001",
+      "name": "Week 1: Getting Started with Java",
+      "courseId": "123e4567-e89b-12d3-a456-426614174001",
+      "order": 1,
+      "topicIds": ["topic-001", "topic-002"],
+      "topics": [
+        {
+          "id": "topic-001",
+          "name": "Introduction to Java",
+          "moduleId": "module-001",
+          "order": 1,
+          "exerciseIds": ["exercise-001", "exercise-002"],
+          "exercises": [
+            {
+              "id": "exercise-001",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-001"
+            },
+            {
+              "id": "exercise-002",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-001"
+            }
+          ]
+        },
+        {
+          "id": "topic-002",
+          "name": "Setting up Development Environment",
+          "moduleId": "module-001",
+          "order": 2,
+          "exerciseIds": ["exercise-003", "exercise-004"],
+          "exercises": [
+            {
+              "id": "exercise-003",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-002"
+            },
+            {
+              "id": "exercise-004",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-002"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-002",
+      "name": "Week 2: Java Basics",
+      "courseId": "123e4567-e89b-12d3-a456-426614174001",
+      "order": 2,
+      "topicIds": ["topic-003", "topic-004"],
+      "topics": [
+        {
+          "id": "topic-003",
+          "name": "Variables and Data Types",
+          "moduleId": "module-002",
+          "order": 1,
+          "exerciseIds": ["exercise-005", "exercise-006"],
+          "exercises": [
+            {
+              "id": "exercise-005",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-003"
+            },
+            {
+              "id": "exercise-006",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-003"
+            }
+          ]
+        },
+        {
+          "id": "topic-004",
+          "name": "Control Flow",
+          "moduleId": "module-002",
+          "order": 2,
+          "exerciseIds": ["exercise-007", "exercise-008"],
+          "exercises": [
+            {
+              "id": "exercise-007",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-004"
+            },
+            {
+              "id": "exercise-008",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-004"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-003",
+      "name": "Week 3: Object-Oriented Programming",
+      "courseId": "123e4567-e89b-12d3-a456-426614174001",
+      "order": 3,
+      "topicIds": ["topic-005", "topic-006"],
+      "topics": [
+        {
+          "id": "topic-005",
+          "name": "Classes and Objects",
+          "moduleId": "module-003",
+          "order": 1,
+          "exerciseIds": ["exercise-009", "exercise-010"],
+          "exercises": [
+            {
+              "id": "exercise-009",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-005"
+            },
+            {
+              "id": "exercise-010",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-005"
+            }
+          ]
+        },
+        {
+          "id": "topic-006",
+          "name": "Encapsulation and Inheritance",
+          "moduleId": "module-003",
+          "order": 2,
+          "exerciseIds": ["exercise-011", "exercise-012"],
+          "exercises": [
+            {
+              "id": "exercise-011",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-006"
+            },
+            {
+              "id": "exercise-012",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-006"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-004",
+      "name": "Week 4: Advanced Concepts",
+      "courseId": "123e4567-e89b-12d3-a456-426614174001",
+      "order": 4,
+      "topicIds": ["topic-007", "topic-008"],
+      "topics": [
+        {
+          "id": "topic-007",
+          "name": "Polymorphism",
+          "moduleId": "module-004",
+          "order": 1,
+          "exerciseIds": ["exercise-013", "exercise-014"],
+          "exercises": [
+            {
+              "id": "exercise-013",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-007"
+            },
+            {
+              "id": "exercise-014",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-007"
+            }
+          ]
+        },
+        {
+          "id": "topic-008",
+          "name": "Abstract Classes and Interfaces",
+          "moduleId": "module-004",
+          "order": 2,
+          "exerciseIds": ["exercise-015", "exercise-016"],
+          "exercises": [
+            {
+              "id": "exercise-015",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-008"
+            },
+            {
+              "id": "exercise-016",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-008"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-005",
+      "name": "Week 5: Collections Framework",
+      "courseId": "123e4567-e89b-12d3-a456-426614174001",
+      "order": 5,
+      "topicIds": ["topic-009", "topic-010"],
+      "topics": [
+        {
+          "id": "topic-009",
+          "name": "Introduction to Collections",
+          "moduleId": "module-005",
+          "order": 1,
+          "exerciseIds": ["exercise-017", "exercise-018"],
+          "exercises": [
+            {
+              "id": "exercise-017",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-009"
+            },
+            {
+              "id": "exercise-018",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-009"
+            }
+          ]
+        },
+        {
+          "id": "topic-010",
+          "name": "Maps and Sets",
+          "moduleId": "module-005",
+          "order": 2,
+          "exerciseIds": ["exercise-019", "exercise-020"],
+          "exercises": [
+            {
+              "id": "exercise-019",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-010"
+            },
+            {
+              "id": "exercise-020",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-010"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-006",
+      "name": "Week 6: Multithreading",
+      "courseId": "123e4567-e89b-12d3-a456-426614174001",
+      "order": 6,
+      "topicIds": ["topic-011", "topic-012"],
+      "topics": [
+        {
+          "id": "topic-011",
+          "name": "Thread Basics",
+          "moduleId": "module-006",
+          "order": 1,
+          "exerciseIds": ["exercise-021", "exercise-022"],
+          "exercises": [
+            {
+              "id": "exercise-021",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-011"
+            },
+            {
+              "id": "exercise-022",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-011"
+            }
+          ]
+        },
+        {
+          "id": "topic-012",
+          "name": "Synchronization and Locks",
+          "moduleId": "module-006",
+          "order": 2,
+          "exerciseIds": ["exercise-023", "exercise-024"],
+          "exercises": [
+            {
+              "id": "exercise-023",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-012"
+            },
+            {
+              "id": "exercise-024",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-012"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module-007",
+      "name": "Week 7: Java Best Practices",
+      "courseId": "123e4567-e89b-12d3-a456-426614174001",
+      "order": 7,
+      "topicIds": ["topic-013", "topic-014"],
+      "topics": [
+        {
+          "id": "topic-013",
+          "name": "Code Optimization",
+          "moduleId": "module-007",
+          "order": 1,
+          "exerciseIds": ["exercise-025", "exercise-026"],
+          "exercises": [
+            {
+              "id": "exercise-025",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-013"
+            },
+            {
+              "id": "exercise-026",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-013"
+            }
+          ]
+        },
+        {
+          "id": "topic-014",
+          "name": "Testing and Debugging",
+          "moduleId": "module-007",
+          "order": 2,
+          "exerciseIds": ["exercise-027", "exercise-028"],
+          "exercises": [
+            {
+              "id": "exercise-027",
+              "order": 1,
+              "isTopicExam": false,
+              "topicId": "topic-014"
+            },
+            {
+              "id": "exercise-028",
+              "order": 2,
+              "isTopicExam": true,
+              "topicId": "topic-014"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,11 @@
 //  Hackleberry
 import Foundation
 
+struct ExerciseQuestions: Decodable {
+    let exerciseId: String
+    let questions: [Question]
+}
+
 enum QuestionTypeEnums: String, Decodable {
     case multipleChoice = "MultipleChoice"
     case dropdown = "Dropdown"
