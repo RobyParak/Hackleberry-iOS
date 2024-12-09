@@ -2,13 +2,23 @@
 //  Topic.swift
 //  Hackleberry
 //
+import Foundation
 
-struct Topic {
-    let id: String
+struct Topic: Codable {
+    let id: UUID
     let name: String
+    let moduleId: UUID
+    let order: Int
+    let exerciseIds: [UUID]
     
-    init(id: String, name: String) {
-        self.id = id
-        self.name = name
-    }
+    // Static mapping function
+      static func mapTopic(from dto: TopicResponseDTO) -> Topic {
+          Topic(
+              id: UUID(uuidString: dto.id) ?? UUID(),
+              name: dto.name,
+              moduleId: UUID(uuidString: dto.moduleId) ?? UUID(),
+              order: dto.order,
+              exerciseIds: dto.exerciseIds.compactMap { UUID(uuidString: $0) }
+          )
+      }
 }
