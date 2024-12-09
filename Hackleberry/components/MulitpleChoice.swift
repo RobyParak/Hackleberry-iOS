@@ -6,9 +6,9 @@ import SwiftUI
 
 struct MultipleChoice: View {
     let question: Question
-    @State private var selectedAnswer: MCQAnswer? = nil
+    @State private var selectedAnswer: Option? = nil
     @State private var feedback: String? = nil
-    @State private var shuffledAnswers: [MCQAnswer] = []
+    @State private var shuffledAnswers: [Option] = []
 
     var body: some View {
         ScrollView {
@@ -33,7 +33,7 @@ struct MultipleChoice: View {
                     ForEach(shuffledAnswers) { answer in
                         Button(action: {
                             selectedAnswer = answer
-                            feedback = (answer.isCorrect ?? false) ? "Correct" : "Not quite"
+                            feedback = (answer.isCorrect) ? "Correct" : "Not quite"
                         }) {
                             Text(answer.text)
                                 .font(.body)
