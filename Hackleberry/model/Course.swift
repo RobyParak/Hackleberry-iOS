@@ -11,14 +11,14 @@ struct Course: Codable {
     let teacherId: String
     let moduleIds: [UUID]
     
-    // Static mapping function
     static func mapCourse(from dto: CourseResponseDTO) -> Course {
-        Course(
+        let mappedModuleIds = dto.moduleIds.compactMap { UUID(uuidString: $0) }
+        return Course(
             id: UUID(uuidString: dto.id) ?? UUID(),
             name: dto.name,
             programmingLanguage: dto.programmingLanguage,
             teacherId: dto.teacherId,
-            moduleIds: dto.moduleIds.compactMap { UUID(uuidString: $0) }
+            moduleIds: mappedModuleIds
         )
     }
 }

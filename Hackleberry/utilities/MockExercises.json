@@ -1,0 +1,170 @@
+[
+  {
+    "id": "exercise-001",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-001"
+  },
+  {
+    "id": "exercise-002",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-001"
+  },
+  {
+    "id": "exercise-003",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-002"
+  },
+  {
+    "id": "exercise-004",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-002"
+  },
+  {
+    "id": "exercise-005",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-003"
+  },
+  {
+    "id": "exercise-006",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-003"
+  },
+  {
+    "id": "exercise-007",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-004"
+  },
+  {
+    "id": "exercise-008",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-004"
+  },
+  {
+    "id": "exercise-009",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-005"
+  },
+  {
+    "id": "exercise-010",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-005"
+  },
+  {
+    "id": "exercise-011",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-006"
+  },
+  {
+    "id": "exercise-012",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-006"
+  },
+  {
+    "id": "exercise-013",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-007"
+  },
+  {
+    "id": "exercise-014",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-007"
+  },
+  {
+    "id": "exercise-015",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-008"
+  },
+  {
+    "id": "exercise-016",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-008"
+  },
+  {
+    "id": "exercise-017",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-009"
+  },
+  {
+    "id": "exercise-018",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-009"
+  },
+  {
+    "id": "exercise-019",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-010"
+  },
+  {
+    "id": "exercise-020",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-010"
+  },
+  {
+    "id": "exercise-021",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-011"
+  },
+  {
+    "id": "exercise-022",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-011"
+  },
+  {
+    "id": "exercise-023",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-012"
+  },
+  {
+    "id": "exercise-024",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-012"
+  },
+  {
+    "id": "exercise-025",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-013"
+  },
+  {
+    "id": "exercise-026",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-013"
+  },
+  {
+    "id": "exercise-027",
+    "order": 1,
+    "isTopicExam": false,
+    "topicId": "topic-014"
+  },
+  {
+    "id": "exercise-028",
+    "order": 2,
+    "isTopicExam": true,
+    "topicId": "topic-014"
+  }
+]

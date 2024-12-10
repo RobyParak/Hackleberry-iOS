@@ -67,6 +67,7 @@ struct NavigationItem: View {
             Text(label)
                 .font(.system(size: 12))
                 .multilineTextAlignment(.center)
+                .foregroundColor(.white)
                 .padding(.top, 4)
         }
         .padding(.horizontal, 8)
