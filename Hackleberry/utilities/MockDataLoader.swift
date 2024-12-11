@@ -33,11 +33,11 @@ class MockDataLoader {
         return topics.filter { $0.moduleId.uuidString == moduleId }
     }
 
-    static func loadExercise(byId id: String) -> Exercise? {
+    static func loadExercise(forTopicId topicId: String) -> [Exercise]? {
         guard let exercises: [Exercise] = loadJson(filename: "MockExercises", type: [Exercise].self) else {
             return nil
         }
-        return exercises.first { $0.id.uuidString == id }
+        return exercises.filter { $0.topicId.uuidString == topicId }
     }
     
     static func loadMockQuestions() -> ExerciseQuestions? {

@@ -29,7 +29,7 @@ struct NavigationBar: View {
                 onClick: onLeaderboardsClicked
             )
             NavigationItem(
-                iconName: "virus_small",
+                iconName: "virus_medium",
                 label: "Boss HP",
                 onClick: onBossHpOverlayOpen
             )

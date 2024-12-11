@@ -29,7 +29,7 @@ struct CourseView: View {
                 onBossHpOverlayOpen: {
                     print("Boss HP Overlay Opened")
                 },
-                currentCourse: course?.name ?? "Java Fundamentals"
+                currentCourse: course?.programmingLanguage ?? "" // No default, empty string if nil, the nav bar had a default icon as backup.
             )
 
             // Course Title
@@ -40,7 +40,7 @@ struct CourseView: View {
                 .padding(4)
 
             Text("Modules")
-                .font(.subheadline)
+                .font(.headline)
                 .foregroundColor(.gray)
                 .padding(.bottom, 8)
 
@@ -75,16 +75,20 @@ struct CourseView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("\(selectedModule.name) Topics:")
                             .font(.headline)
-                            .padding(.top, 10)
+                            .applyHackleberryTheme()
+                            .padding(.vertical, 6)
 
                         ForEach(topics, id: \.id) { topic in
-                            NavigationLink(destination: EmptyTopicView()) {
-                                Text("• \(topic.name)")
+                            NavigationLink(
+                                destination: ExerciseListView(exercises: loadExercises(for: topic), topicName: topic.name)
+                                    .applyHackleberryTheme()
+                            ) {
+                                Text(topic.name)
                                     .font(.body)
                                     .padding()
-                                    .frame(maxWidth: .infinity, minHeight: buttonHeight, alignment: .leading)
-                                    .foregroundColor(.blue)
-                                    .background(Color.white)
+                                    .frame(maxWidth: UIScreen.main.bounds.width * 0.95, minHeight: buttonHeight, alignment: .center)
+                                    .foregroundColor(.white)
+                                    .background(Color.blue)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 8)
                                             .stroke(Color.blue, lineWidth: 1)
@@ -96,7 +100,6 @@ struct CourseView: View {
                     .transition(.slide)
                     .padding(.horizontal)
                 }
-
             } else {
                 ProgressView("Loading Modules...")
             }
@@ -123,13 +126,12 @@ struct CourseView: View {
             self.topics = loadedTopics
         }
     }
-}
-
-struct EmptyTopicView: View {
-    var body: some View {
-        Text("This is an empty view for now.")
-            .font(.title2)
-            .foregroundColor(.gray)
+    
+    private func loadExercises(for topic: Topic) -> [Exercise] {
+        guard let exercises: [Exercise] = MockDataLoader.loadExercise(forTopicId: topic.id.uuidString) else {
+            return []
+        }
+        return exercises
     }
 }
 

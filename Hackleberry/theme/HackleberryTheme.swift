@@ -9,6 +9,7 @@ struct HackleberryTheme: ViewModifier {
         content
             .background(Theme.gradientBackground) // Use the gradient background
             .foregroundColor(Theme.white)         // Default text color
+            .font(.custom("Nunito-Regular", size: 14))
     }
 }
 
@@ -31,7 +32,6 @@ struct SpecialButtonStyle: ViewModifier {
     }
 }
 
-// Extend the View to apply the special button style easily
 extension View {
     func applySpecialButtonStyle() -> some View {
         self.modifier(SpecialButtonStyle())

@@ -1,170 +1,170 @@
 [
   {
-    "id": "exercise-001",
+    "id": "123e4567-e89b-12d3-a456-426614174101",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-001"
+    "topicId": "123e4567-e89b-12d3-a456-426614174009"
   },
   {
-    "id": "exercise-002",
+    "id": "123e4567-e89b-12d3-a456-426614174102",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-001"
+    "topicId": "123e4567-e89b-12d3-a456-426614174009"
   },
   {
-    "id": "exercise-003",
+    "id": "123e4567-e89b-12d3-a456-426614174103",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-002"
+    "topicId": "123e4567-e89b-12d3-a456-426614174010"
   },
   {
-    "id": "exercise-004",
+    "id": "123e4567-e89b-12d3-a456-426614174104",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-002"
+    "topicId": "123e4567-e89b-12d3-a456-426614174010"
   },
   {
-    "id": "exercise-005",
+    "id": "123e4567-e89b-12d3-a456-426614174105",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-003"
+    "topicId": "123e4567-e89b-12d3-a456-426614174011"
   },
   {
-    "id": "exercise-006",
+    "id": "123e4567-e89b-12d3-a456-426614174106",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-003"
+    "topicId": "123e4567-e89b-12d3-a456-426614174011"
   },
   {
-    "id": "exercise-007",
+    "id": "123e4567-e89b-12d3-a456-426614174107",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-004"
+    "topicId": "123e4567-e89b-12d3-a456-426614174012"
   },
   {
-    "id": "exercise-008",
+    "id": "123e4567-e89b-12d3-a456-426614174108",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-004"
+    "topicId": "123e4567-e89b-12d3-a456-426614174012"
   },
   {
-    "id": "exercise-009",
+    "id": "123e4567-e89b-12d3-a456-426614174109",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-005"
+    "topicId": "123e4567-e89b-12d3-a456-426614174013"
   },
   {
-    "id": "exercise-010",
+    "id": "123e4567-e89b-12d3-a456-426614174110",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-005"
+    "topicId": "123e4567-e89b-12d3-a456-426614174013"
   },
   {
-    "id": "exercise-011",
+    "id": "123e4567-e89b-12d3-a456-426614174111",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-006"
+    "topicId": "123e4567-e89b-12d3-a456-426614174014"
   },
   {
-    "id": "exercise-012",
+    "id": "123e4567-e89b-12d3-a456-426614174112",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-006"
+    "topicId": "123e4567-e89b-12d3-a456-426614174014"
   },
   {
-    "id": "exercise-013",
+    "id": "123e4567-e89b-12d3-a456-426614174113",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-007"
+    "topicId": "123e4567-e89b-12d3-a456-426614174015"
   },
   {
-    "id": "exercise-014",
+    "id": "123e4567-e89b-12d3-a456-426614174114",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-007"
+    "topicId": "123e4567-e89b-12d3-a456-426614174015"
   },
   {
-    "id": "exercise-015",
+    "id": "123e4567-e89b-12d3-a456-426614174115",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-008"
+    "topicId": "123e4567-e89b-12d3-a456-426614174016"
   },
   {
-    "id": "exercise-016",
+    "id": "123e4567-e89b-12d3-a456-426614174116",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-008"
+    "topicId": "123e4567-e89b-12d3-a456-426614174016"
   },
   {
-    "id": "exercise-017",
+    "id": "123e4567-e89b-12d3-a456-426614174117",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-009"
+    "topicId": "123e4567-e89b-12d3-a456-426614174017"
   },
   {
-    "id": "exercise-018",
+    "id": "123e4567-e89b-12d3-a456-426614174118",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-009"
+    "topicId": "123e4567-e89b-12d3-a456-426614174017"
   },
   {
-    "id": "exercise-019",
+    "id": "123e4567-e89b-12d3-a456-426614174119",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-010"
+    "topicId": "123e4567-e89b-12d3-a456-426614174018"
   },
   {
-    "id": "exercise-020",
+    "id": "123e4567-e89b-12d3-a456-426614174120",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-010"
+    "topicId": "123e4567-e89b-12d3-a456-426614174018"
   },
   {
-    "id": "exercise-021",
+    "id": "123e4567-e89b-12d3-a456-426614174121",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-011"
+    "topicId": "123e4567-e89b-12d3-a456-426614174019"
   },
   {
-    "id": "exercise-022",
+    "id": "123e4567-e89b-12d3-a456-426614174122",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-011"
+    "topicId": "123e4567-e89b-12d3-a456-426614174019"
   },
   {
-    "id": "exercise-023",
+    "id": "123e4567-e89b-12d3-a456-426614174123",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-012"
+    "topicId": "123e4567-e89b-12d3-a456-426614174020"
   },
   {
-    "id": "exercise-024",
+    "id": "123e4567-e89b-12d3-a456-426614174124",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-012"
+    "topicId": "123e4567-e89b-12d3-a456-426614174020"
   },
   {
-    "id": "exercise-025",
+    "id": "123e4567-e89b-12d3-a456-426614174125",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-013"
+    "topicId": "123e4567-e89b-12d3-a456-426614174021"
   },
   {
-    "id": "exercise-026",
+    "id": "123e4567-e89b-12d3-a456-426614174126",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-013"
+    "topicId": "123e4567-e89b-12d3-a456-426614174021"
   },
   {
-    "id": "exercise-027",
+    "id": "123e4567-e89b-12d3-a456-426614174127",
     "order": 1,
     "isTopicExam": false,
-    "topicId": "topic-014"
+    "topicId": "123e4567-e89b-12d3-a456-426614174022"
   },
   {
-    "id": "exercise-028",
+    "id": "123e4567-e89b-12d3-a456-426614174128",
     "order": 2,
     "isTopicExam": true,
-    "topicId": "topic-014"
+    "topicId": "123e4567-e89b-12d3-a456-426614174022"
   }
 ]
