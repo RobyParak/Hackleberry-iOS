@@ -3,6 +3,11 @@
 //  Hackleberry
 import Foundation
 
+struct ExerciseQuestions: Decodable {
+    let exerciseId: String
+    let questions: [Question]
+}
+
 enum QuestionTypeEnums: String, Decodable {
     case multipleChoice = "MultipleChoice"
     case dropdown = "Dropdown"
@@ -17,7 +22,7 @@ enum Question: Decodable {
         explanation: String?,
         codeBlockText: String?,
         questionText: String,
-        answers: [MCQAnswer],
+        answers: [Option],
         type: QuestionTypeEnums
     )
     case trueFalseQuestion(
@@ -25,14 +30,14 @@ enum Question: Decodable {
         questionText: String?,
         codeBlockText: String?,
         explanation: String?,
-        answers: [MCQAnswer],
+        answers: [Option],
         type: QuestionTypeEnums
     )
     case dropdownQuestion(
         id: String,
         explanation: String?,
         codeBlockText: String,
-        options: [MCQAnswer],
+        options: [Option],
         type: QuestionTypeEnums
     )
     case dragAndDropQuestion(
@@ -40,7 +45,7 @@ enum Question: Decodable {
         explanation: String?,
         codeBlockText: String?,
         questionText: String,
-        answers: [MCQAnswer],
+        answers: [Option],
         type: QuestionTypeEnums
     )
     case matchingQuestion(
@@ -93,7 +98,7 @@ enum Question: Decodable {
             let explanation = try container.decodeIfPresent(String.self, forKey: .explanation)
             let codeBlockText = try container.decodeIfPresent(String.self, forKey: .codeBlockText)
             let questionText = try container.decode(String.self, forKey: .questionText)
-            let answers = try container.decode([MCQAnswer].self, forKey: .answerOptions)
+            let answers = try container.decode([Option].self, forKey: .answerOptions)
             self = .multipleChoiceQuestion(
                 id: id,
                 explanation: explanation,
@@ -107,7 +112,7 @@ enum Question: Decodable {
             let questionText = try container.decodeIfPresent(String.self, forKey: .questionText)
             let codeBlockText = try container.decodeIfPresent(String.self, forKey: .codeBlockText)
             let explanation = try container.decodeIfPresent(String.self, forKey: .explanation)
-            let answers = try container.decode([MCQAnswer].self, forKey: .answerOptions)
+            let answers = try container.decode([Option].self, forKey: .answerOptions)
             self = .trueFalseQuestion(
                 id: id,
                 questionText: questionText,
@@ -120,7 +125,7 @@ enum Question: Decodable {
             let id = try container.decode(String.self, forKey: .id)
             let explanation = try container.decodeIfPresent(String.self, forKey: .explanation)
             let codeBlockText = try container.decode(String.self, forKey: .codeBlockText)
-            let options = try container.decode([MCQAnswer].self, forKey: .answerOptions)
+            let options = try container.decode([Option].self, forKey: .answerOptions)
             self = .dropdownQuestion(
                 id: id,
                 explanation: explanation,
@@ -133,7 +138,7 @@ enum Question: Decodable {
             let explanation = try container.decodeIfPresent(String.self, forKey: .explanation)
             let codeBlockText = try container.decodeIfPresent(String.self, forKey: .codeBlockText)
             let questionText = try container.decode(String.self, forKey: .questionText)
-            let answers = try container.decode([MCQAnswer].self, forKey: .answerOptions)
+            let answers = try container.decode([Option].self, forKey: .answerOptions)
             self = .dragAndDropQuestion(
                 id: id,
                 explanation: explanation,
@@ -174,12 +179,6 @@ enum Question: Decodable {
         case rightColumn
     }
 
-}
-
-struct MCQAnswer: Decodable, Identifiable {
-    let id: String
-    let text: String
-    let isCorrect: Bool?
 }
 
 struct MatchingLeftColumnQuestion: Decodable, Identifiable {

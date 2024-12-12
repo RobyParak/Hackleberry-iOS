@@ -17,7 +17,7 @@ func extractCodeBlockText(from question: Question) -> String? {
     return question.codeBlockText?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
 }
 
-func extractAnswers(from question: Question) -> [MCQAnswer] {
+func extractAnswers(from question: Question) -> [Option] {
     if case .trueFalseQuestion(_, _, _, _, let answers, _) = question {
         return answers
     }

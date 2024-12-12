@@ -9,8 +9,10 @@ import SwiftUI
 struct HackleberryApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .applyHackleberryTheme()
+            NavigationView {
+                CourseView()
+                    .applyHackleberryTheme()
+            }
         }
     }
 }

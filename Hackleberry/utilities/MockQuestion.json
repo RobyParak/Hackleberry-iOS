@@ -1,0 +1,120 @@
+{
+    "exerciseId": "exercise-007",
+    "questions": [
+        {
+            "id": "1",
+            "explanation": null,
+            "questionText": "What will be the output of this code?",
+            "codeBlockText": "public class Main {\n    public static void main(String[] args) {\n       System.out.println(\"Hello, World!\");\n    }\n}",
+            "answers": [
+                {"id": "1", "text": "Hello, World!", "isCorrect": true},
+                {"id": "2", "text": "Compilation Error", "isCorrect": false},
+                {"id": "3", "text": "Runtime Error", "isCorrect": false},
+                {"id": "4", "text": "Nothing", "isCorrect": false}
+            ],
+            "type": "MULTIPLE_CHOICE"
+        },
+        {
+            "id": "2",
+            "explanation": null,
+            "questionText": "What is 2 + 2?",
+            "codeBlockText": null,
+            "answers": [
+                {"id": "1", "text": "4", "isCorrect": true},
+                {"id": "2", "text": "3", "isCorrect": false},
+                {"id": "3", "text": "5", "isCorrect": false},
+                {"id": "4", "text": "2", "isCorrect": false}
+            ],
+            "type": "MULTIPLE_CHOICE"
+        },
+        {
+            "id": "3",
+            "explanation": "This program outputs 'Hello, World!' as it prints the string to the console.",
+            "questionText": "Is this a Java code snippet?",
+            "codeBlockText": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, World!\");\n    }\n}",
+            "answers": [
+                {"id": "1", "text": "True", "isCorrect": true},
+                {"id": "2", "text": "False", "isCorrect": false}
+            ],
+            "type": "TRUE_FALSE"
+        },
+        {
+            "id": "123e4567-e89b-12d3-a456-426614174000",
+            "explanation": "The correct answer is 'void' because it specifies no return type.",
+            "codeBlockText": "public static **DROPDOWN** main(String[] args) { System.out.println(\"Hello, World!\"); }",
+            "options": [
+                {
+                    "id": "123e4567-e89b-12d3-a456-426614174000",
+                    "text": "void",
+                    "isCorrect": true
+                },
+                {
+                    "id": "123e4567-e898-12d3-a456-426614174001",
+                    "text": "int",
+                    "isCorrect": false
+                },
+                {
+                    "id": "123e4567-e898-12d3-a456-426614174002",
+                    "text": "string",
+                    "isCorrect": false
+                },
+                {
+                    "id": "123e4567-e898-12d3-a456-426614174003",
+                    "text": "decimal",
+                    "isCorrect": false
+                }
+            ],
+            "type": "DRAG_AND_DROP"
+        },
+        {
+          "id": "123e4567-e89b-12d3-a456-426614174000",
+           "explanation": "Match the correct programming output with the input.",
+            "leftColumnTitle": "Input",
+            "rightColumnTitle": "Output",
+            "leftColumn": [
+                {
+                    "id": "1",
+                    "text": "System.out.println(\"Hello\" + \"World\");"
+                },
+                {
+                    "id": "2",
+                    "text": "System.out.println(5 > 10);"
+                },
+                {
+                    "id": "3",
+                    "text": "System.out.println(5 * 3);"
+                }
+            ],
+            "rightColumn": [
+                {
+                    "id": "4",
+                    "text": "HelloWorld",
+                    "matchId": "1"
+                },
+                {
+                    "id": "5",
+                    "text": "false",
+                    "matchId": "2"
+                },
+                {
+                    "id": "6",
+                    "text": "15",
+                    "matchId": "3"
+                }
+            ],
+            "type": "MATCHING"
+        },
+            {
+            "id": "5",
+            "explanation": "The correct answer is 'void' because it specifies no return type.",
+            "codeBlockText": "public static **DROPDOWN** main(String[] args) {\n    System.out.println(\"Hello, World!\");\n ;\n}",
+            "options": [
+                {"id": "1", "text": "void", "isCorrect": true},
+                {"id": "2", "text": "int", "isCorrect": false},
+                {"id": "3", "text": "string", "isCorrect": false},
+                {"id": "4", "text": "decimal", "isCorrect": false}
+            ],
+            "type": "DROPDOWN"
+        }
+    ]
+}

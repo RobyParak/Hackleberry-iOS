@@ -29,7 +29,7 @@ struct NavigationBar: View {
                 onClick: onLeaderboardsClicked
             )
             NavigationItem(
-                iconName: "virus_small",
+                iconName: "virus_medium",
                 label: "Boss HP",
                 onClick: onBossHpOverlayOpen
             )
@@ -67,6 +67,7 @@ struct NavigationItem: View {
             Text(label)
                 .font(.system(size: 12))
                 .multilineTextAlignment(.center)
+                .foregroundColor(.white)
                 .padding(.top, 4)
         }
         .padding(.horizontal, 8)
