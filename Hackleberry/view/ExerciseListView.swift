@@ -70,6 +70,5 @@ struct ExerciseListView: View {
             }
             .applyHackleberryTheme()
         }
-        .navigationViewStyle(StackNavigationViewStyle())
     }
 }
