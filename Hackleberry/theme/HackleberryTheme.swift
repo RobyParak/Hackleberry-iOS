@@ -8,8 +8,8 @@ struct HackleberryTheme: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(Theme.gradientBackground) // Use the gradient background
-            .foregroundColor(Theme.white)         // Default text color
-            .font(.custom("Nunito-Regular", size: 14))
+            .foregroundColor(Theme.white)         // Set default text color to Theme.white
+            .font(.custom("Nunito-Regular", size: 14)) // Default font
     }
 }
 
@@ -45,21 +45,29 @@ struct Theme {
         startPoint: .top,
         endPoint: .bottom
     )
-    
+    static let green = Color(hex: "#369E27") // green for confirm button
     static let purple = Color(hex: "#A744CD")     // Purple color for special buttons
     static let white = Color(hex: "#EBEBEB")     // Default text color
 }
 
-// Extend Color to initialize with a HEX code
 extension Color {
     init(hex: String) {
-        let scanner = Scanner(string: hex)
-        scanner.currentIndex = hex.startIndex
+        let hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        let scanner = Scanner(string: hexSanitized)
+        
+        if hexSanitized.hasPrefix("#") {
+            scanner.currentIndex = hexSanitized.index(after: hexSanitized.startIndex)
+        }
+        
         var rgbValue: UInt64 = 0
-        scanner.scanHexInt64(&rgbValue)
-        let red = Double((rgbValue >> 16) & 0xFF) / 255.0
-        let green = Double((rgbValue >> 8) & 0xFF) / 255.0
-        let blue = Double(rgbValue & 0xFF) / 255.0
-        self.init(red: red, green: green, blue: blue)
+        if scanner.scanHexInt64(&rgbValue) {
+            let red = Double((rgbValue >> 16) & 0xFF) / 255.0
+            let green = Double((rgbValue >> 8) & 0xFF) / 255.0
+            let blue = Double(rgbValue & 0xFF) / 255.0
+            self.init(red: red, green: green, blue: blue)
+        } else {
+            self = .black // Fallback if parsing fails
+            print("Failed to parse hex color: \(hex)")
+        }
     }
 }
