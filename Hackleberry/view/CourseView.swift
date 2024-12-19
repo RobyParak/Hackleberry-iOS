@@ -62,7 +62,7 @@ struct CourseView: View {
                             Text(module.name)
                                 .font(.headline)
                                 .frame(maxWidth: .infinity, minHeight: buttonHeight)
-                                .foregroundColor(.white)
+                                .foregroundColor(Theme.white)
                                 .background(Color.blue)
                                 .cornerRadius(8)
                         }
@@ -75,7 +75,7 @@ struct CourseView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("\(selectedModule.name) Topics:")
                             .font(.headline)
-                            .applyHackleberryTheme()
+                            .foregroundColor(Theme.white)
                             .padding(.vertical, 6)
 
                         ForEach(topics, id: \.id) { topic in
@@ -84,10 +84,10 @@ struct CourseView: View {
                                     .applyHackleberryTheme()
                             ) {
                                 Text(topic.name)
-                                    .font(.body)
+                                    .font(.headline)
                                     .padding()
                                     .frame(maxWidth: UIScreen.main.bounds.width * 0.95, minHeight: buttonHeight, alignment: .center)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Theme.white)
                                     .background(Color.blue)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 8)

@@ -3,11 +3,6 @@
 //  Hackleberry
 //
 
-//
-//  MockDataLoader.swift
-//  Hackleberry
-//
-
 import Foundation
 
 class MockDataLoader {
@@ -40,8 +35,8 @@ class MockDataLoader {
         return exercises.filter { $0.topicId.uuidString == topicId }
     }
     
-    static func loadMockQuestions() -> ExerciseQuestions? {
-        return loadJson(filename: "MockQuestions", type: ExerciseQuestions.self)
+    static func loadMockQuestions() -> [Question]? {
+        return loadJson(filename: "MockQuestion", type: [Question].self)
     }
     
     private static func loadJson<T: Decodable>(filename: String, type: T.Type) -> T? {

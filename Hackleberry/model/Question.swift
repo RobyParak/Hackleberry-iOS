@@ -8,15 +8,44 @@ struct ExerciseQuestions: Decodable {
     let questions: [Question]
 }
 
-enum QuestionTypeEnums: String, Decodable {
-    case multipleChoice = "MultipleChoice"
-    case dropdown = "Dropdown"
-    case dragAndDrop = "DragAndDrop"
-    case matching = "Matching"
-    case trueFalse = "TrueFalse"
+enum QuestionTypeEnums: Decodable {
+    case multipleChoice
+    case dropdown
+    case dragAndDrop
+    case matching
+    case trueFalse
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let rawType = try container.decode(String.self).lowercased()
+        switch rawType {
+        case "multiple_choice": self = .multipleChoice
+        case "true_false": self = .trueFalse
+        case "dropdown": self = .dropdown
+        case "drag_and_drop": self = .dragAndDrop
+        case "matching": self = .matching
+        default:
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown question type: \(rawType)")
+        }
+    }
 }
 
-enum Question: Decodable {
+enum Question: Decodable, Identifiable {
+    var id: String {
+        switch self {
+        case .multipleChoiceQuestion(let id, _, _, _, _, _):
+            return id
+        case .trueFalseQuestion(let id, _, _, _, _, _):
+            return id
+        case .dropdownQuestion(let id, _, _, _, _):
+            return id
+        case .dragAndDropQuestion(let id, _, _, _, _, _):
+            return id
+        case .matchingQuestion(let id, _, _, _, _, _, _):
+            return id
+        }
+    }
+    
     case multipleChoiceQuestion(
         id: String,
         explanation: String?,
@@ -87,6 +116,21 @@ enum Question: Decodable {
                return codeBlockText
            }
        }
+    
+    var type: QuestionTypeEnums {
+            switch self {
+            case .multipleChoiceQuestion(_, _, _, _, _, let type):
+                return type
+            case .trueFalseQuestion(_, _, _, _, _, let type):
+                return type
+            case .dropdownQuestion(_, _, _, _, let type):
+                return type
+            case .dragAndDropQuestion(_, _, _, _, _, let type):
+                return type
+            case .matchingQuestion(_, _, _, _, _, _, let type):
+                return type
+            }
+        }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -210,7 +254,24 @@ struct DragAndDropApiResponse{
 }
 
 struct Option: Decodable, Identifiable {
-    let id: String
+    let id: UUID
     let text: String
     let isCorrect: Bool
+}
+
+extension Question {
+    var options: [Option]? {
+        switch self {
+        case .multipleChoiceQuestion(_, _, _, _, let answers, _):
+            return answers
+        case .trueFalseQuestion(_, _, _, _, let answers, _):
+            return answers
+        case .dropdownQuestion(_, _, _, let options, _):
+            return options
+        case .dragAndDropQuestion(_, _, _, _, let answers, _):
+            return answers
+        default:
+            return nil
+        }
+    }
 }
