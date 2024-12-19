@@ -23,7 +23,13 @@ struct QuestionMapper {
                     questionText: baseData.questionText,
                     codeBlockText: baseData.codeBlockText,
                     explanation: baseData.explanation,
-                    answers: baseData.answerOptions.map { Option(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
+                    answers: baseData.answerOptions.map {
+                        Option(
+                            id: UUID(uuidString: $0.id) ?? UUID(), // convert to UUID
+                            text: $0.text,
+                            isCorrect: $0.isCorrect
+                        )
+                    },
                     type: .trueFalse
                 )
             case .multipleChoice:
@@ -32,7 +38,13 @@ struct QuestionMapper {
                     explanation: baseData.explanation,
                     codeBlockText: baseData.codeBlockText,
                     questionText: baseData.questionText ?? "",
-                    answers: baseData.answerOptions.map { Option(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
+                    answers: baseData.answerOptions.map {
+                        Option(
+                            id: UUID(uuidString: $0.id) ?? UUID(), // convert to UUID
+                            text: $0.text,
+                            isCorrect: $0.isCorrect
+                        )
+                    },
                     type: .multipleChoice
                 )
             default:

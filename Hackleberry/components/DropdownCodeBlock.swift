@@ -54,30 +54,30 @@ struct DropdownCodeBlock: View {
     }
 }
 
-struct DropdownCodeBlock_Previews: PreviewProvider {
-    static var previews: some View {
-        let mockApiResponse = DropdownApiResponse(
-            id: "123e4567-e89b-12d3-a456-426614174000",
-            explanation: "The correct answer is 'void' because it specifies no return type.",
-            codeBlockText: "public static **DROPDOWN** main(String[] args) { System.out.println(\"Hello, World!\"); }",
-            options: [
-                Option(id: "1", text: "void", isCorrect: true),
-                Option(id: "2", text: "int", isCorrect: false),
-                Option(id: "3", text: "string", isCorrect: false),
-                Option(id: "4", text: "decimal", isCorrect: false)
-            ],
-            type: "DROPDOWN"
-        )
-
-        DropdownCodeBlock(
-            content: "public static **DROPDOWN** main(String[] args) { System.out.println(\"Hello, World!\"); }",
-            language: "Java",
-            apiResponse: mockApiResponse,
-            onOptionSelected: { option in
-                print("Selected option: \(option)")
-            }
-        )
-        .previewLayout(.sizeThatFits)
-        .padding()
-    }
-}
+//struct DropdownCodeBlock_Previews: PreviewProvider {
+//    static var previews: some View {
+//        let mockApiResponse = DropdownApiResponse(
+//            id: "123e4567-e89b-12d3-a456-426614174000",
+//            explanation: "The correct answer is 'void' because it specifies no return type.",
+//            codeBlockText: "public static **DROPDOWN** main(String[] args) { System.out.println(\"Hello, World!\"); }",
+//            options: [
+//                Option(id: "1", text: "void", isCorrect: true),
+//                Option(id: "2", text: "int", isCorrect: false),
+//                Option(id: "3", text: "string", isCorrect: false),
+//                Option(id: "4", text: "decimal", isCorrect: false)
+//            ],
+//            type: "DROPDOWN"
+//        )
+//
+//        DropdownCodeBlock(
+//            content: "public static **DROPDOWN** main(String[] args) { System.out.println(\"Hello, World!\"); }",
+//            language: "Java",
+//            apiResponse: mockApiResponse,
+//            onOptionSelected: { option in
+//                print("Selected option: \(option)")
+//            }
+//        )
+//        .previewLayout(.sizeThatFits)
+//        .padding()
+//    }
+//}

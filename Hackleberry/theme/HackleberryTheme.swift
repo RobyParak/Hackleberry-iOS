@@ -5,60 +5,90 @@
 import SwiftUI
 
 struct HackleberryTheme: ViewModifier {
+    let font: Font
+    let textColor: Color
+    let background: LinearGradient
+
+    init(font: Font = .custom("Nunito-Regular", size: 14),
+         textColor: Color = Theme.white,
+         background: LinearGradient = Theme.gradientBackground) {
+        self.font = font
+        self.textColor = textColor
+        self.background = background
+    }
+
     func body(content: Content) -> some View {
         content
-            .background(Theme.gradientBackground) // Use the gradient background
-            .foregroundColor(Theme.white)         // Set default text color to Theme.white
-            .font(.custom("Nunito-Regular", size: 14)) // Default font
+            .background(background)
+            .foregroundColor(textColor)
+            .font(font)
     }
 }
 
-// Extend the View to apply the theme easily
 extension View {
-    func applyHackleberryTheme() -> some View {
-        self.modifier(HackleberryTheme())
+    func applyHackleberryTheme(font: Font = .custom("Nunito-Regular", size: 14),
+                               textColor: Color = Theme.white,
+                               background: LinearGradient = Theme.gradientBackground) -> some View {
+        self.modifier(HackleberryTheme(font: font, textColor: textColor, background: background))
     }
+
+    func applySpecialButtonStyle() -> some View {
+        self.modifier(SpecialButtonStyle())
+    }
+
 }
 
-// A specialized modifier for buttons using the purple color
 struct SpecialButtonStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding()
-            .background(Theme.purple)              // Special purple background
-            .foregroundColor(Theme.white)          // White text on purple buttons
-            .cornerRadius(8)                      // Rounded corners for buttons
-            .shadow(color: Theme.purple.opacity(0.5), radius: 5, x: 0, y: 5) // Shadow effect
+            .background(Theme.purple)
+            .foregroundColor(Theme.white)
+            .cornerRadius(8)
+            .shadow(color: Theme.purple.opacity(0.5), radius: 5, x: 0, y: 5)
     }
 }
+// I was using this but it made the whole thing very slow so I removed it
+//struct AnswerButtonStyle: ViewModifier {
+//    let isSelected: Bool
+//
+//    func body(content: Content) -> some View {
+//        content
+//            .font(.subheadline)
+//            .padding()
+//            .frame(maxWidth: .infinity, minHeight: 80)
+//            .background(isSelected ? Color.gray : Theme.darkGray)
+//            .foregroundColor(Theme.white)
+//            .cornerRadius(8)
+//            .overlay(
+//                RoundedRectangle(cornerRadius: 8)
+//                    .stroke(Theme.almostBlack)
+//            )
+//    }
+//}
 
-extension View {
-    func applySpecialButtonStyle() -> some View {
-        self.modifier(SpecialButtonStyle())
-    }
-}
-
-// Define a Theme struct for centralized color and gradient management
 struct Theme {
     static let gradientBackground = LinearGradient(
         gradient: Gradient(colors: [Color(hex: "#434141"), Color(hex: "#444444").opacity(0.64)]),
         startPoint: .top,
         endPoint: .bottom
     )
-    static let green = Color(hex: "#369E27") // green for confirm button
-    static let purple = Color(hex: "#A744CD")     // Purple color for special buttons
-    static let white = Color(hex: "#EBEBEB")     // Default text color
+    static let green = Color(hex: "#369E27")
+    static let purple = Color(hex: "#A744CD")
+    static let white = Color(hex: "#EBEBEB")
+    static let darkGray = Color(hex: "#505050")
+    static let almostBlack = Color(hex: "#2C2B2B")
 }
 
 extension Color {
     init(hex: String) {
         let hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines)
         let scanner = Scanner(string: hexSanitized)
-        
+
         if hexSanitized.hasPrefix("#") {
             scanner.currentIndex = hexSanitized.index(after: hexSanitized.startIndex)
         }
-        
+
         var rgbValue: UInt64 = 0
         if scanner.scanHexInt64(&rgbValue) {
             let red = Double((rgbValue >> 16) & 0xFF) / 255.0
@@ -66,8 +96,10 @@ extension Color {
             let blue = Double(rgbValue & 0xFF) / 255.0
             self.init(red: red, green: green, blue: blue)
         } else {
-            self = .black // Fallback if parsing fails
-            print("Failed to parse hex color: \(hex)")
+            #if DEBUG
+            assertionFailure("Failed to parse hex color: \(hex)")
+            #endif
+            self = .black
         }
     }
 }

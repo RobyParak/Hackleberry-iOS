@@ -254,7 +254,7 @@ struct DragAndDropApiResponse{
 }
 
 struct Option: Decodable, Identifiable {
-    let id: String
+    let id: UUID
     let text: String
     let isCorrect: Bool
 }
