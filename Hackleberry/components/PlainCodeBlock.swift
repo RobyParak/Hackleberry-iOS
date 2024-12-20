@@ -2,7 +2,6 @@
 //  PlainCodeBlock.swift
 //  Hackleberry
 //
-
 import SwiftUI
 
 struct HighlightedText: View {
@@ -46,7 +45,7 @@ struct PlainCodeBlock: View {
     }
 
     func parseJavaCode(_ line: String) -> [StyledText] {
-        let keywords = ["public", "class", "static", "void", "main", "String", "System", "out", "println"]
+        let keywords = ["abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "continue", "default", "do", "double", "else", "enum", "extends", "final", "finally", "float", "for", "if", "implements", "import", "instanceof", "int", "interface", "long", "native", "new", "null", "package", "private", "protected", "public", "return", "short", "static", "strictfp", "super", "switch", "synchronized", "this", "throw", "throws", "transient", "try", "void", "volatile", "while"]
         let annotations = ["@Override"]
         var result: [StyledText] = []
 
@@ -59,22 +58,22 @@ struct PlainCodeBlock: View {
                 // Add the accumulated token
                 if !currentToken.isEmpty {
                     if annotations.contains(currentToken) {
-                        result.append(StyledText(text: currentToken, color: .orange, weight: .bold))
+                        result.append(StyledText(text: currentToken, color: Theme.javaAnnotation, weight: .bold)) // Orange for annotations
                     } else if keywords.contains(currentToken) {
-                        result.append(StyledText(text: currentToken, color: .blue, weight: .bold))
+                        result.append(StyledText(text: currentToken, color: Theme.javaKeyword, weight: .bold)) // Blue for keywords
                     } else {
-                        result.append(StyledText(text: currentToken, color: .white, weight: .regular))
+                        result.append(StyledText(text: currentToken, color: Theme.white, weight: .regular)) // White for normal text
                     }
                     currentToken = ""
                 }
 
                 // Handle the special character
                 if char == "{" || char == "}" {
-                    result.append(StyledText(text: String(char), color: .green, weight: .bold)) // Braces in green
+                    result.append(StyledText(text: String(char), color: Theme.javaBraces, weight: .bold)) // Green for braces
                 } else if char == ";" {
-                    result.append(StyledText(text: String(char), color: .red, weight: .regular)) // Semicolons in red
+                    result.append(StyledText(text: String(char), color: Theme.javaSemicolon, weight: .regular)) // Light brown for semicolons
                 } else {
-                    result.append(StyledText(text: String(char), color: .white, weight: .regular)) // Default for others
+                    result.append(StyledText(text: String(char), color: Theme.white, weight: .regular)) // Default for others
                 }
             }
         }
@@ -82,11 +81,11 @@ struct PlainCodeBlock: View {
         // Add the last accumulated token
         if !currentToken.isEmpty {
             if annotations.contains(currentToken) {
-                result.append(StyledText(text: currentToken, color: .orange, weight: .bold))
+                result.append(StyledText(text: currentToken, color: Theme.javaAnnotation, weight: .bold))
             } else if keywords.contains(currentToken) {
-                result.append(StyledText(text: currentToken, color: .blue, weight: .bold))
+                result.append(StyledText(text: currentToken, color: Theme.javaKeyword, weight: .bold))
             } else {
-                result.append(StyledText(text: currentToken, color: .white, weight: .regular))
+                result.append(StyledText(text: currentToken, color: Theme.white, weight: .regular))
             }
         }
 
