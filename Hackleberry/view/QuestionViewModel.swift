@@ -1,6 +1,9 @@
 import Foundation
 import Combine
 
+import Foundation
+import Combine
+
 class QuestionViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var questions: [Question] = []
@@ -13,7 +16,8 @@ class QuestionViewModel: ObservableObject {
     @Published var quizCompleted = false
     @Published var connections: [String: String] = [:]
     @Published var validationMessage: String?
-    @Published var shuffledAnswers: [Option] = [] // Store shuffled answers here
+    @Published var shuffledAnswers: [Option] = []
+    @Published var correctAnswers = 0
 
     private var allQuestions: [Question] = []
 
@@ -28,6 +32,7 @@ class QuestionViewModel: ObservableObject {
                     self.currentQuestionIndex = 0
                     self.loadCurrentQuestion()
                     self.isLoading = false
+                    self.correctAnswers = 0 // Reset correct answers when fetching new questions
                 }
             } else {
                 DispatchQueue.main.async {
@@ -52,14 +57,24 @@ class QuestionViewModel: ObservableObject {
             return
         }
 
-        // Match the selected answer ID with options in the current question
+        // Validate if the selected answer is correct
         if let selectedOption = currentQuestion.options?.first(where: { $0.id == selectedId }) {
             isCorrect = selectedOption.isCorrect
-            validationMessage = isCorrect ? "Correct!" : "Not quite."
+            validationMessage = isCorrect ? "Correct!" : "Not quite"
+            isAnswered = true
+            
+            // Now we delegate the responsibility of updating the correct answer count
+            updateCorrectAnswerCount(isCorrect: isCorrect)
         } else {
             validationMessage = "Invalid selection."
         }
-        isAnswered = true
+    }
+
+    // A separate method to update the correct answer count
+    private func updateCorrectAnswerCount(isCorrect: Bool) {
+        if isCorrect {
+            correctAnswers += 1
+        }
     }
 
     func nextQuestion() {
@@ -87,16 +102,7 @@ class QuestionViewModel: ObservableObject {
         isCorrect = false
         validationMessage = nil
         connections.removeAll() // Clear any existing connections for matching questions
-
-        // Shuffle answers only for multiple-choice questions
-        if let currentQuestion = currentQuestion,
-           case let .multipleChoiceQuestion(_, _, _, _, answers, _) = currentQuestion {
-            shuffledAnswers = answers.shuffled() // Shuffle answers locally
-        } else {
-            shuffledAnswers = [] // Clear shuffled answers for other question types
-        }
     }
-
 
     func attemptConnection(leftId: String, rightId: String) {
         connections[leftId] = rightId
@@ -115,6 +121,7 @@ class QuestionViewModel: ObservableObject {
                 return false
             }
             validationMessage = isCorrect ? "Correct!" : "Not quite"
+            updateCorrectAnswerCount(isCorrect: isCorrect) // Update correct answers count
         } else {
             validationMessage = nil
         }
