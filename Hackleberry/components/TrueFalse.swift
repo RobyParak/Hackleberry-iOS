@@ -2,7 +2,6 @@
 //  TrueFalse.swift
 //  Hackleberry
 //
-
 import SwiftUI
 
 struct TrueFalse: View {
