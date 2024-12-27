@@ -252,7 +252,7 @@ struct MatchingRightColumnAnswer: Decodable, Identifiable {
 }
 
 struct DropdownApiResponse {
-    let id: String
+    let id: UUID
     let explanation: String
     let codeBlockText: String
     let options: [Option]
