@@ -42,16 +42,19 @@ struct QuestionComponent: View {
                     selectedOptionId: selectedAnswerId,
                     isCorrect: isCorrect,
                     isConfirmEnabled: selectedAnswerId != nil
-                )
+           )
             case .matchingQuestion:
-                if let connections = connections, let onConnectionAttempted = onConnectionAttempted {
-                    MatchingQuestionComponent(
-                        question: question,
-                        connections: connections,
-                        onConnectionAttempted: onConnectionAttempted,
-                        validationMessage: validationMessage
-                    )
-                }
+                MatchingQuestionComponent(
+                    question: question,
+                    connections: connections ?? [:],
+                    validationMessage: validationMessage,
+                    onLeftItemSelected: { leftId in
+                        onConnectionAttempted?(leftId, "")
+                    },
+                    onRightItemSelected: { rightId in
+                        onConnectionAttempted?("", rightId)
+                    }
+                )
             case .trueFalseQuestion:
                 TrueFalse(
                     question: question,

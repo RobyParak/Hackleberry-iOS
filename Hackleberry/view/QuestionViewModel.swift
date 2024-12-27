@@ -1,3 +1,6 @@
+//
+//  QuestionViewModel.swift
+//  Hackleberry
 import Foundation
 import Combine
 
@@ -13,9 +16,23 @@ class QuestionViewModel: ObservableObject {
     @Published var quizCompleted = false
     @Published var connections: [String: String] = [:]
     @Published var validationMessage: String?
-    @Published var shuffledAnswers: [Option] = [] // Store shuffled answers here
+    @Published var correctAnswers = 0
+    @Published var selectedLeftId: String? = nil
+    @Published var selectedRightId: String? = nil
 
     private var allQuestions: [Question] = []
+
+    var isAnswerReady: Bool {
+        guard let currentQuestion = currentQuestion else { return false }
+        switch currentQuestion {
+        case .multipleChoiceQuestion, .trueFalseQuestion:
+            return selectedAnswerId != nil
+        case .matchingQuestion:
+            return connections.count > 0 && validationMessage == nil
+        default:
+            return false
+        }
+    }
 
     func fetchQuestions(for exerciseId: UUID) {
         isLoading = true
@@ -28,6 +45,7 @@ class QuestionViewModel: ObservableObject {
                     self.currentQuestionIndex = 0
                     self.loadCurrentQuestion()
                     self.isLoading = false
+                    self.correctAnswers = 0
                 }
             } else {
                 DispatchQueue.main.async {
@@ -37,29 +55,59 @@ class QuestionViewModel: ObservableObject {
             }
         }
     }
-    
+
     func selectAnswer(_ option: Option) {
         selectedAnswerId = option.id
         isAnswered = false
         validationMessage = nil
-        print("Selected answer text: \(option.text) + \(option.id)") // Debug print statement
     }
 
-    func validateCurrentAnswer() {
-        guard let currentQuestion = currentQuestion,
-              let selectedId = selectedAnswerId else {
+    func validateAnswer(isMatchingQuestion: Bool = false) {
+        validationMessage = nil
+        isAnswered = false
+
+        guard let currentQuestion = currentQuestion else {
             validationMessage = "Please select an answer."
             return
         }
 
-        // Match the selected answer ID with options in the current question
-        if let selectedOption = currentQuestion.options?.first(where: { $0.id == selectedId }) {
-            isCorrect = selectedOption.isCorrect
-            validationMessage = isCorrect ? "Correct!" : "Not quite."
-        } else {
-            validationMessage = "Invalid selection."
+        let isCorrect: Bool = {
+            if isMatchingQuestion {
+                guard case let .matchingQuestion(_, _, _, _, leftColumn, rightColumn, _) = currentQuestion,
+                      connections.count == leftColumn.count else { return false }
+                return connections.allSatisfy { (leftId, rightId) in
+                    rightColumn.first(where: { $0.id == rightId })?.matchId == leftId
+                }
+            } else {
+                return currentQuestion.options?.first(where: { $0.id == selectedAnswerId })?.isCorrect ?? false
+            }
+        }()
+
+        handleValidationResult(isCorrect: isCorrect)
+    }
+
+    func updateMatchingSelection(leftId: String, rightId: String) {
+        if !leftId.isEmpty { selectedLeftId = leftId }
+        if !rightId.isEmpty { selectedRightId = rightId }
+
+        if let leftId = selectedLeftId, let rightId = selectedRightId {
+            connections[leftId] = rightId
+            selectedLeftId = nil
+            selectedRightId = nil
+
+            if let currentQuestion = currentQuestion,
+               case let .matchingQuestion(_, _, _, _, leftColumn, _, _) = currentQuestion,
+               connections.count == leftColumn.count {
+                validateAnswer(isMatchingQuestion: true)
+            }
         }
-        isAnswered = true
+    }
+
+    private func handleValidationResult(isCorrect: Bool) {
+        self.isAnswered = true
+        self.isCorrect = isCorrect
+        self.validationMessage = isCorrect ? "Correct!" : "Not quite"
+        updateCorrectAnswerCount(isCorrect: isCorrect)
     }
 
     func nextQuestion() {
@@ -68,17 +116,13 @@ class QuestionViewModel: ObservableObject {
             return
         }
         currentQuestionIndex += 1
-        resetState()
         loadCurrentQuestion()
     }
 
     private func loadCurrentQuestion() {
-        guard currentQuestionIndex < allQuestions.count else {
-            quizCompleted = true
-            return
-        }
+        guard currentQuestionIndex < allQuestions.count else { return }
         currentQuestion = allQuestions[currentQuestionIndex]
-        resetState() // Reset state and shuffle if needed
+        resetState()
     }
 
     private func resetState() {
@@ -86,37 +130,21 @@ class QuestionViewModel: ObservableObject {
         isAnswered = false
         isCorrect = false
         validationMessage = nil
-        connections.removeAll() // Clear any existing connections for matching questions
-
-        // Shuffle answers only for multiple-choice questions
-        if let currentQuestion = currentQuestion,
-           case let .multipleChoiceQuestion(_, _, _, _, answers, _) = currentQuestion {
-            shuffledAnswers = answers.shuffled() // Shuffle answers locally
-        } else {
-            shuffledAnswers = [] // Clear shuffled answers for other question types
-        }
+        connections.removeAll()
+        selectedLeftId = nil
+        selectedRightId = nil
     }
 
-
-    func attemptConnection(leftId: String, rightId: String) {
+    private func attemptConnection(leftId: String, rightId: String) {
         connections[leftId] = rightId
-        checkAnswers()
+        selectedLeftId = nil
+        selectedRightId = nil
+        validateAnswer()
     }
 
-    private func checkAnswers() {
-        guard let currentQuestion = currentQuestion,
-              case let .matchingQuestion(_, _, _, _, leftColumn, rightColumn, _) = currentQuestion else { return }
-
-        if connections.count == leftColumn.count {
-            let isCorrect = connections.allSatisfy { (leftId, rightId) in
-                if let correctMatch = rightColumn.first(where: { $0.id == rightId }) {
-                    return correctMatch.matchId == leftId
-                }
-                return false
-            }
-            validationMessage = isCorrect ? "Correct!" : "Not quite"
-        } else {
-            validationMessage = nil
+    private func updateCorrectAnswerCount(isCorrect: Bool) {
+        if isCorrect {
+            correctAnswers += 1
         }
     }
 }

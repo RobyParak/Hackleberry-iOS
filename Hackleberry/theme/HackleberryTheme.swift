@@ -78,7 +78,14 @@ struct Theme {
     static let white = Color(hex: "#EBEBEB")
     static let darkGray = Color(hex: "#505050")
     static let almostBlack = Color(hex: "#2C2B2B")
+    
+    // Java syntax colors
+    static let javaKeyword = Color(hex: "#569CD6") // Blue
+    static let javaAnnotation = Color(hex: "#E87545") // Orange
+    static let javaBraces = Color(hex: "#6A8759") // Green
+    static let javaSemicolon = Color(hex: "#D69D85") // Light Brown
 }
+
 
 extension Color {
     init(hex: String) {

@@ -131,6 +131,21 @@ enum Question: Decodable, Identifiable {
                 return type
             }
         }
+    
+    var explanation : String? {
+        switch self {
+        case .multipleChoiceQuestion(id: _, explanation: let explanation, codeBlockText: _, questionText: _, answers: _, type: _):
+            return explanation
+        case .trueFalseQuestion(id: _, questionText: _, codeBlockText: _, explanation: let explanation, answers: _, type: _):
+            return explanation
+        case .dropdownQuestion(id: _, explanation: let explanation, codeBlockText: _, options: _, type: _):
+            return explanation
+        case .dragAndDropQuestion(id: _, explanation: let explanation, codeBlockText: _, questionText: _, answers: _, type: _):
+            return explanation
+        case .matchingQuestion(id: _, explanation: let explanation, leftColumnTitle: _, rightColumnTitle: _, leftColumn: _, rightColumn: _, type: _):
+            return explanation
+        }
+    }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -237,7 +252,7 @@ struct MatchingRightColumnAnswer: Decodable, Identifiable {
 }
 
 struct DropdownApiResponse {
-    let id: String
+    let id: UUID
     let explanation: String
     let codeBlockText: String
     let options: [Option]

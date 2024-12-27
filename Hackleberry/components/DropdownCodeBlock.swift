@@ -11,7 +11,7 @@ struct DropdownCodeBlock: View {
     let apiResponse: DropdownApiResponse
     let onOptionSelected: (String) -> Void
 
-    @State private var selectedOption: String = "_____"
+    @State private var selectedOption: String = ""
 
     var body: some View {
         let placeholder = "**DROPDOWN**"
@@ -25,21 +25,18 @@ struct DropdownCodeBlock: View {
                 .font(.system(size: 15, weight: .regular, design: .monospaced))
                 .foregroundColor(.primary)
 
-            // Dropdown replacing the placeholder
             Menu {
                 ForEach(apiResponse.options, id: \.id) { option in
                     Button(option.text) {
                         selectedOption = option.text
-                        onOptionSelected(option.text) // Notify parent of selection
+                        onOptionSelected(option.text) // Notify the parent
                     }
                 }
             } label: {
-                Text(selectedOption)
+                Text(selectedOption.isEmpty ? "Select an option" : selectedOption)
                     .font(.system(size: 15, weight: .bold, design: .monospaced))
-                    .foregroundColor(.blue)
+                    .foregroundColor(selectedOption.isEmpty ? .gray : .blue)
             }
-
-            // Text after the placeholder
             Text(afterPlaceholder)
                 .font(.system(size: 15, weight: .regular, design: .monospaced))
                 .foregroundColor(.primary)

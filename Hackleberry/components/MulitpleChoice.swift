@@ -58,6 +58,7 @@ struct MultipleChoice: View {
                                     RoundedRectangle(cornerRadius: 8)
                                         .stroke(Theme.almostBlack)
                                 )
+                                .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2) // Drop shadow
                         }
                     }
                 }

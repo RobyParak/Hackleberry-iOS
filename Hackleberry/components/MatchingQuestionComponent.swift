@@ -1,87 +1,71 @@
-//
-//  MatchingQuestionComponent.swift
-//  Hackleberry
-//
-
-import SwiftUI
-
 import SwiftUI
 
 struct MatchingQuestionComponent: View {
     let question: Question
-    let connections: [String: String] // Existing connections managed externally
-    let onConnectionAttempted: (String, String) -> Void // Closure to attempt a connection
-    let validationMessage: String? // Message managed by the parent (ViewModel)
-    
+    @State var connections: [String: String] = [:]
+    let validationMessage: String?
+    let onLeftItemSelected: (String) -> Void
+    let onRightItemSelected: (String) -> Void
+
+    @State private var currentSelectedLeftId: String? // Track selected left item
+    @State private var currentSelectedRightId: String? // Track selected right item
+
     private let boxHeight: CGFloat = 50
-    @State private var selectedLeftId: String? = nil
-    @State private var selectedRightId: String? = nil
+    private let connectedSpacing: CGFloat = 10
+
+    private let connectionColors: [Color] = [
+        Color.green.opacity(0.2),
+        Color.blue.opacity(0.2),
+        Color.yellow.opacity(0.2),
+        Color.orange.opacity(0.2),
+        Color.purple.opacity(0.2)
+    ]
 
     var body: some View {
-        if case let .matchingQuestion(_, explanation, leftColumnTitle, rightColumnTitle, leftColumn, rightColumn, _) = question {
+        if case let .matchingQuestion(_, _, leftColumnTitle, rightColumnTitle, leftColumn, rightColumn, _) = question {
             VStack(alignment: .leading, spacing: 16) {
-                
-                // Explanation
-                if let explanation = explanation {
-                    Text(explanation)
-                        .font(.subheadline)
-                        .foregroundColor(.gray)
+                // Column Headers
+                HStack {
+                    Text(leftColumnTitle)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(rightColumnTitle)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                HStack(alignment: .top, spacing: 16) {
-                    // Left Column
-                    VStack(spacing: 8) {
-                        Text(leftColumnTitle)
-                            .font(.headline)
-                        ForEach(leftColumn) { leftItem in
+                ForEach(0..<max(leftColumn.count, rightColumn.count), id: \.self) { index in
+                    let leftItem = leftColumn.indices.contains(index) ? leftColumn[index] : nil
+                    let rightItem = rightColumn.indices.contains(index) ? rightColumn[index] : nil
+
+                    HStack(spacing: connectedSpacing) {
+                        if let leftItem = leftItem {
                             Text(leftItem.text)
                                 .frame(height: boxHeight)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding()
-                                .background(selectedLeftId == leftItem.id ? Color.blue.opacity(0.3) : Color.gray.opacity(0.2))
+                                .background(backgroundColor(for: leftItem.id, isLeft: true))
                                 .cornerRadius(8)
                                 .onTapGesture {
-                                    handleLeftItemClick(id: leftItem.id)
+                                    toggleLeftItemSelection(leftItem.id)
                                 }
+                        } else {
+                            Spacer().frame(height: boxHeight)
                         }
-                    }
-                    .frame(maxWidth: .infinity)
 
-                    // Right Column
-                    VStack(spacing: 8) {
-                        Text(rightColumnTitle)
-                            .font(.headline)
-                        ForEach(rightColumn) { rightItem in
+                        if let rightItem = rightItem {
                             Text(rightItem.text)
                                 .frame(height: boxHeight)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding()
-                                .background(selectedRightId == rightItem.id ? Color.green.opacity(0.3) : Color.gray.opacity(0.1))
+                                .background(backgroundColor(for: rightItem.id, isLeft: false))
                                 .cornerRadius(8)
                                 .onTapGesture {
-                                    handleRightItemClick(id: rightItem.id)
+                                    toggleRightItemSelection(rightItem.id)
                                 }
+                        } else {
+                            Spacer().frame(height: boxHeight)
                         }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-
-                // Connections Display (Debugging)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Connections:")
-                        .font(.headline)
-                    ForEach(connections.keys.sorted(), id: \.self) { leftId in
-                        if let rightId = connections[leftId] {
-                            Text("🔗 \(leftId) → \(rightId)")
-                        }
-                    }
-
-                    // Validation Message
-                    if let validationMessage = validationMessage {
-                        Text(validationMessage)
-                            .font(.subheadline)
-                            .foregroundColor(validationMessage == "Correct!" ? .green : .red)
-                            .padding(.top, 8)
                     }
                 }
             }
@@ -92,75 +76,60 @@ struct MatchingQuestionComponent: View {
         }
     }
 
-    // Handle left and right item selection
-    private func handleLeftItemClick(id: String) {
-        if selectedLeftId == id {
-            selectedLeftId = nil
+    private func toggleLeftItemSelection(_ itemId: String) {
+        if currentSelectedLeftId == itemId {
+            // Deselect the left item
+            currentSelectedLeftId = nil
         } else {
-            selectedLeftId = id
-            attemptConnection()
+            // Select the left item
+            currentSelectedLeftId = itemId
+            if let rightId = currentSelectedRightId {
+                toggleConnection(leftId: itemId, rightId: rightId)
+            }
+        }
+        onLeftItemSelected(currentSelectedLeftId ?? "")
+    }
+
+    private func toggleRightItemSelection(_ itemId: String) {
+        if currentSelectedRightId == itemId {
+            // Deselect the right item
+            currentSelectedRightId = nil
+        } else {
+            // Select the right item
+            currentSelectedRightId = itemId
+            if let leftId = currentSelectedLeftId {
+                toggleConnection(leftId: leftId, rightId: itemId)
+            }
+        }
+        onRightItemSelected(currentSelectedRightId ?? "")
+    }
+
+    private func toggleConnection(leftId: String, rightId: String) {
+        if connections[leftId] == rightId {
+            connections.removeValue(forKey: leftId)
+        } else {
+            connections[leftId] = rightId
+        }
+        // Delay the reset to ensure state updates are completed
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.001) {
+            self.currentSelectedLeftId = nil
+            self.currentSelectedRightId = nil
         }
     }
 
-    private func handleRightItemClick(id: String) {
-        if selectedRightId == id {
-            selectedRightId = nil
-        } else {
-            selectedRightId = id
-            attemptConnection()
+    private func backgroundColor(for itemId: String, isLeft: Bool) -> Color {
+        // Connected state
+        if let connection = connections.first(where: { $0.key == itemId || $0.value == itemId }) {
+            let index = connections.keys.sorted().firstIndex(of: connection.key) ?? 0
+            return connectionColors[index % connectionColors.count]
         }
-    }
 
-    private func attemptConnection() {
-        guard let leftId = selectedLeftId, let rightId = selectedRightId else { return }
-        onConnectionAttempted(leftId, rightId)
-        selectedLeftId = nil
-        selectedRightId = nil
+        // Selected but not connected
+        if (isLeft && itemId == currentSelectedLeftId) || (!isLeft && itemId == currentSelectedRightId) {
+            return Color.gray.opacity(0.3)
+        }
+
+        // Default state
+        return Color.gray.opacity(0.1)
     }
 }
-
-//
-//struct MatchingQuestionComponent_Previews: PreviewProvider {
-//    static var previews: some View {
-//        let mockApiResponse = Question.matchingQuestion(
-//            id: "123e4567-e89b-12d3-a456-426614174000",
-//            explanation: "Match the correct programming output with the input.",
-//            leftColumnTitle: "Input",
-//            rightColumnTitle: "Output",
-//            leftColumn: [
-//                MatchingLeftColumnQuestion(
-//                    id: "1",
-//                    text: "System.out.println(\"Hello\" + \"World\");"
-//                ),
-//                MatchingLeftColumnQuestion(
-//                    id: "2",
-//                    text: "System.out.println(5 > 10);"
-//                ),
-//                MatchingLeftColumnQuestion(
-//                    id: "3",
-//                    text: "System.out.println(5 * 3);"
-//                )
-//            ],
-//            rightColumn: [
-//                MatchingRightColumnAnswer(
-//                    id: "4",
-//                    text: "HelloWorld",
-//                    matchId: "1"
-//                ),
-//                MatchingRightColumnAnswer(
-//                    id: "5",
-//                    text: "false",
-//                    matchId: "2"
-//                ),
-//                MatchingRightColumnAnswer(
-//                    id: "6",
-//                    text: "15",
-//                    matchId: "3"
-//                )
-//            ],
-//            type: .matching
-//        )
-//
-//        MatchingQuestionComponent(question: mockApiResponse)
-//    }
-//}
