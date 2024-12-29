@@ -3,7 +3,7 @@
 //  Hackleberry
 //
 
-struct Group {
+struct StudentGroup {
     let id: String
     let name: String
     let teacherId: String
