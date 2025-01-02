@@ -6,7 +6,7 @@
 import Foundation
 
 class CourseService: CourseServiceApi {
-    private let baseUrl: String // may need to change this later
+    private let baseUrl: String // May need to change this later
     private let networkClient: NetworkClient
 
     init(baseUrl: String = NetworkConfig.shared.baseUrl, networkClient: NetworkClient = NetworkClient()) {
@@ -14,12 +14,16 @@ class CourseService: CourseServiceApi {
         self.networkClient = networkClient
     }
 
-    func getCourses(completion: @escaping (Result<[CourseResponseDTO], Error>) -> Void) {
-        guard let url = URL(string: "\(baseUrl)courses") else {
+    func getCourses(for studentId: String, completion: @escaping (Result<[CourseResponseDTO], Error>) -> Void) {
+        let endpoint = "students/\(studentId)/courses"
+        guard let url = URL(string: "\(baseUrl)\(endpoint)") else {
             completion(.failure(NetworkError.invalidUrl))
             return
         }
 
-        networkClient.performRequest(endpoint: url.absoluteString, method: "GET", completion: completion)
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        
+        networkClient.performRequest(request: request, completion: completion)
     }
 }

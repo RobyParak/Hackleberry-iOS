@@ -2,18 +2,20 @@
 //  ErrorHandler.swift
 //  Hackleberry
 //
+
 import Foundation
 
-// Handles and maps errors from networking operations
 class ErrorHandler {
- 
-    static func handleNetworkError(statusCode: Int?, error: Error?) -> NetworkError {
+
+    static func handleNetworkError(statusCode: Int?, error: Error?, data: Data? = nil) -> NetworkError {
         if let statusCode = statusCode {
+            let message = extractMessage(from: data)
+            
             switch statusCode {
             case 400...499:
-                return .serverError(statusCode: statusCode)
+                return .serverError(statusCode: statusCode, message: message ?? "Client error occurred.")
             case 500...599:
-                return .serverError(statusCode: statusCode)
+                return .serverError(statusCode: statusCode, message: message ?? "Server error occurred.")
             default:
                 break
             }
@@ -27,6 +29,19 @@ class ErrorHandler {
         
         return .unknownError
     }
+
+    private static func extractMessage(from data: Data?) -> String? {
+        guard let data = data else { return nil }
+        
+        do {
+            if let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+               let message = json["message"] as? String {
+                return message
+            }
+        } catch {
+            return nil
+        }
+        
+        return nil
+    }
 }
-
-

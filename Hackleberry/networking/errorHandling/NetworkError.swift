@@ -2,15 +2,18 @@
 //  NetworkError.swift
 //  Hackleberry
 //
+
 import Foundation
 
-// possible networking errors:
+// Possible networking errors:
 enum NetworkError: Error {
     case invalidUrl
     case invalidResponse
     case noData
     case decodingError
-    case serverError(statusCode: Int)
+    case encodingError
+    case serverError(statusCode: Int, message: String?)
+    case timeout
     case unknownError
 
     var localizedDescription: String {
@@ -23,12 +26,14 @@ enum NetworkError: Error {
             return "No data was returned by the server."
         case .decodingError:
             return "The data could not be decoded."
-        case .serverError(let statusCode):
-            return "The server returned an error with status code \(statusCode)."
+        case .encodingError:
+            return "The data could not be encoded."
+        case .serverError(let statusCode, let message):
+            return message ?? "The server returned an error with status code \(statusCode)."
+        case .timeout:
+            return "The request timed out. Please try again."
         case .unknownError:
             return "An unknown error occurred."
         }
     }
 }
-
-
