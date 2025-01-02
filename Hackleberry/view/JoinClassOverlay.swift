@@ -11,7 +11,7 @@ struct JoinClassOverlay: View {
     @State private var codeBoxes: [String]
     @FocusState private var focusedField: Int?
 
-    init(isPresented: Binding<Bool>, codeLength: Int = 5) {
+    init(isPresented: Binding<Bool>, codeLength: Int = 4) {
         self._isPresented = isPresented
         self.codeLength = codeLength
         self._codeBoxes = State(initialValue: Array(repeating: "", count: codeLength))

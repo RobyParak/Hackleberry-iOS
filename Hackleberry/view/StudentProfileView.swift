@@ -7,7 +7,7 @@ import SwiftUI
 
 struct StudentProfileView: View {
     let student: Student
-    @State private var isJoinClassOverlayPresented = false // Overlay state
+    @State private var isJoinClassOverlayPresented = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,7 +25,7 @@ struct StudentProfileView: View {
 
             // Profile Details
             VStack(spacing: 20) {
-                // Classes and Student Number on the Same Row
+                // Classes and Student Number need to be fetched from API
                 HStack(spacing: 20) {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Classes:")
@@ -37,7 +37,7 @@ struct StudentProfileView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Student Number:")
                             .font(.headline)
-                        Text(student.id)
+                        Text(student.studentNumber ?? "none")
                             .font(.subheadline)
                     }
                 }
@@ -94,7 +94,6 @@ struct StudentProfileView: View {
             JoinClassOverlay(isPresented: $isJoinClassOverlayPresented)
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .navigationTitle("Profile Overview")
         .navigationBarTitleDisplayMode(.inline)
         .applyHackleberryTheme()
     }
@@ -104,11 +103,12 @@ struct StudentProfileView_Previews: PreviewProvider {
     static var previews: some View {
         StudentProfileView(
             student: Student(
-                id: "678549",
+                id: UUID(),
                 firstName: "Tudor Matei",
                 lastName: "Nosca",
                 email: "tdr.nsk@gmail.com",
-                nickname: "Tudorissimo"
+                nickname: "Tudorissimo",
+                studentNumber: "678459"
             )
         )
     }

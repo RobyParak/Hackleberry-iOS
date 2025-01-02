@@ -10,7 +10,7 @@
 import SwiftUI
 
 struct LandingPageView: View {
-    @StateObject private var landingPageViewModel = LandingPageViewModel()
+    @EnvironmentObject var landingPageViewModel: LandingPageViewModel
     @StateObject private var enrolledClassViewModel = EnrolledClassViewModel()
     
     var body: some View {
@@ -37,7 +37,7 @@ struct LandingPageView: View {
                         .padding()
                     }
                     
-                    // if the student does not have a group yet then show the EmptyHomepage
+                    // If the student does not have a group yet, show the EmptyHomepage
                     if let isPartOfGroup = landingPageViewModel.isPartOfGroup {
                         if isPartOfGroup {
                             EnrolledClassView(viewModel: enrolledClassViewModel, student: student)
@@ -65,7 +65,7 @@ struct LandingPageView_Previews: PreviewProvider {
         Group {
             LandingPageView()
                 .environmentObject(LandingPageViewModel.previewWithoutGroup())
-                .previewDisplayName("Witho0ut Group")
+                .previewDisplayName("Without Group")
             
             LandingPageView()
                 .environmentObject(LandingPageViewModel.previewWithGroup())
@@ -73,3 +73,4 @@ struct LandingPageView_Previews: PreviewProvider {
         }
     }
 }
+
