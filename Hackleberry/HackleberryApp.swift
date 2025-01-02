@@ -10,7 +10,8 @@ struct HackleberryApp: App {
     var body: some Scene {
         WindowGroup {
             NavigationView {
-                CourseView()
+                LandingPageView()
+                    .environmentObject(LandingPageViewModel())
                     .applyHackleberryTheme()
             }
         }

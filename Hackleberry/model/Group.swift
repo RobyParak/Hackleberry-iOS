@@ -2,16 +2,16 @@
 //  Group.swift
 //  Hackleberry
 //
+import Foundation
 
-struct Group {
-    let id: String
+struct StudentGroup {
+    let id: UUID
     let name: String
-    let teacherId: String
+    let teacherId: UUID
     
-    init(id: String, name: String, teacherId: String) {
+    init(id: UUID, name: String, teacherId: UUID) {
         self.id = id
         self.name = name
         self.teacherId = teacherId
     }
 }
-

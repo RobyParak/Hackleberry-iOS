@@ -75,7 +75,8 @@ struct Theme {
     )
     static let green = Color(hex: "#369E27")
     static let purple = Color(hex: "#A744CD")
-    static let white = Color(hex: "#EBEBEB")
+    static let white = Color(hex: "#F7F7F7")
+    static let darkerWhite = Color(hex: "EBEBEB")
     static let darkGray = Color(hex: "#505050")
     static let almostBlack = Color(hex: "#2C2B2B")
     
