@@ -1,0 +1,148 @@
+//
+//  RegistrationView.swift
+//  Hackleberry
+//
+import SwiftUI
+
+struct RegistrationView: View {
+    @StateObject private var viewModel = RegistrationViewModel()
+    
+    var body: some View {
+        VStack(spacing: 16) {
+            // Header
+            HStack(spacing: 10) {
+                VStack(spacing: 4) {
+                    Text("Welcome to")
+                        .font(.largeTitle)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.center)
+                    Text("Hackleberry")
+                        .font(.largeTitle)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.horizontal, 10)
+                
+                Image("mascot")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 100, height: 100)
+            }
+            .padding(.top, 30)
+            
+            // Input Fields
+            Group {
+                InputField(title: "First Name *", text: $viewModel.firstName, placeholder: "e.g: Snake")
+                InputField(title: "Last Name *", text: $viewModel.lastName, placeholder: "e.g: Solid")
+                InputField(title: "Leaderboard Nickname", text: $viewModel.nickName, placeholder: "avoid profanities")
+                InputField(title: "Email Address *", text: $viewModel.email, placeholder: "e.g: solidsnake@gmail.com", keyboardType: .emailAddress)
+                InputField(title: "Student Number *", text: $viewModel.studentNumber, placeholder: "Input your student number", keyboardType: .numberPad)
+                    .onChange(of: viewModel.studentNumber) { newValue in
+                        if newValue.count > 6 {
+                            viewModel.studentNumber = String(newValue.prefix(6))
+                        }
+                    }
+                SecureInputField(title: "Password *", text: $viewModel.password, placeholder: "Input your password")
+                SecureInputField(title: "Confirm Password *", text: $viewModel.confirmPassword, placeholder: "Confirm your password")
+            }
+            
+            HStack {
+                Text("*Mandatory Fields")
+                    .font(.caption)
+                Spacer()
+            }
+            
+            // Sign Up Button
+            Button(action: {
+                viewModel.register()
+            }) {
+                Text("Sign up")
+                    .font(.subheadline)
+                    .fontWeight(.bold)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(viewModel.isFormValid ? Theme.purple : Color.gray)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
+                    .padding(.horizontal, 3)
+            }
+            .disabled(!viewModel.isFormValid)
+
+            //add divider line
+            
+            // Sign In Link
+            HStack {
+                Text("Already have an account?")
+                NavigationLink(destination: LoginView()) {
+                    Text("Sign in")
+                        .underline()
+                        .foregroundColor(Color.blue)
+                }
+            }
+        }
+        .padding()
+        .applyHackleberryTheme()
+    }
+}
+
+struct InputField: View {
+    let title: String
+    @Binding var text: String
+    let placeholder: String
+    var keyboardType: UIKeyboardType = .default
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.footnote)
+            TextField(placeholder, text: $text)
+                .padding()
+                .frame(height: 50)
+                .background(Color.white)
+                .cornerRadius(10)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray, lineWidth: 1))
+                .keyboardType(keyboardType)
+        }
+    }
+}
+
+struct SecureInputField: View {
+    let title: String
+    @Binding var text: String
+    let placeholder: String
+    @State private var isPasswordVisible = false
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.footnote)
+            HStack {
+                if isPasswordVisible {
+                    TextField(placeholder, text: $text)
+                        .padding()
+                } else {
+                    SecureField(placeholder, text: $text)
+                        .padding()
+                }
+                Button(action: {
+                    isPasswordVisible.toggle()
+                }) {
+                    Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
+                        .foregroundColor(.gray)
+                }
+                .padding(.trailing, 8)
+            }
+            .frame(height: 50)
+            .background(Color.white)
+            .cornerRadius(10)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray, lineWidth: 1))
+        }
+    }
+}
+
+struct RegistrationView_Previews: PreviewProvider {
+    static var previews: some View {
+        RegistrationView()
+    }
+}

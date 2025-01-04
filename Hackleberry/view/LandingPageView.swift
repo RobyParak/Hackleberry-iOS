@@ -48,8 +48,10 @@ struct LandingPageView: View {
                         ProgressView("Checking group membership...")
                     }
                 } else {
-                    // Redirect to login
-                    Text("Redirecting to login...")
+                    // Redirect to LoginView
+                    NavigationLink(destination: LoginView()) {
+                        Text("Redirecting to login...")
+                    }
                 }
             }
             .onAppear {

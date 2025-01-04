@@ -22,6 +22,9 @@ class ExerciseService: ExerciseServiceApi {
             return
         }
 
-        networkClient.performRequest(endpoint: url.absoluteString, method: "GET", completion: completion)
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        
+        networkClient.performRequest(request: request, completion: completion)
     }
 }

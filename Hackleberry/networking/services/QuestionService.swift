@@ -22,7 +22,10 @@ class QuestionService: QuestionServiceApi {
             return
         }
 
-        networkClient.performRequest(endpoint: url.absoluteString, method: "GET", completion: completion)
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        
+        networkClient.performRequest(request: request, completion: completion)
     }
 
     func getQuestions(by exerciseId: String, completion: @escaping (Result<[QuestionBaseDTO], Error>) -> Void) {
@@ -33,6 +36,9 @@ class QuestionService: QuestionServiceApi {
             return
         }
 
-        networkClient.performRequest(endpoint: url.absoluteString, method: "GET", completion: completion)
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        
+        networkClient.performRequest(request: request, completion: completion)
     }
 }

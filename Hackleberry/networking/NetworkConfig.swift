@@ -8,6 +8,6 @@ class NetworkConfig {
 
     private init() {}
 
-    // Base URL for the API - all services using this
+    // Base URL for the API - all services using this for now
     let baseUrl: String = "http://localhost:8080/"
 }
