@@ -5,37 +5,22 @@
 import SwiftUI
 
 struct RegistrationView: View {
-    @State private var firstName = ""
-    @State private var lastName = ""
-    @State private var nickName = ""
-    @State private var email = ""
-    @State private var studentNumber = ""
-    @State private var password = ""
-    @State private var confirmPassword = ""
-    @State private var errorMessage: String?
-    
-    var isFormValid: Bool {
-        !firstName.isEmpty &&
-        !lastName.isEmpty &&
-        !email.isEmpty &&
-        !password.isEmpty &&
-        !confirmPassword.isEmpty &&
-        password == confirmPassword
-    }
+    @StateObject private var viewModel = RegistrationViewModel()
     
     var body: some View {
         VStack(spacing: 16) {
+            // Header
             HStack(spacing: 10) {
                 VStack(spacing: 4) {
                     Text("Welcome to")
                         .font(.largeTitle)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                        .minimumScaleFactor(0.8)
                         .multilineTextAlignment(.center)
                     Text("Hackleberry")
                         .font(.largeTitle)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                        .minimumScaleFactor(0.8)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 10)
@@ -43,93 +28,116 @@ struct RegistrationView: View {
                 Image("mascot")
                     .resizable()
                     .scaledToFit()
+                    .frame(width: 100, height: 100)
             }
+            .padding(.top, 30)
             
-            VStack(alignment: .leading, spacing: 4) {
-                Text("First Name *")
-                    .font(.subheadline)
-                TextField("e.g: Snake", text: $firstName)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Last Name *")
-                    .font(.subheadline)
-                TextField("e.g: Solid", text: $lastName)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Leaderboard Nickname (Optional)")
-                    .font(.subheadline)
-                TextField("avoid profanities", text: $nickName)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Email Address *")
-                    .font(.subheadline)
-                TextField("e.g: solidsnake@gmail.com", text: $email)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .keyboardType(.emailAddress)
-                    .autocapitalization(.none)
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Student Number *")
-                    .font(.subheadline)
-                TextField("Input your student number", text: $studentNumber)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .keyboardType(.numberPad)
-                    .onChange(of: studentNumber) { newValue in
+            // Input Fields
+            Group {
+                InputField(title: "First Name *", text: $viewModel.firstName, placeholder: "e.g: Snake")
+                InputField(title: "Last Name *", text: $viewModel.lastName, placeholder: "e.g: Solid")
+                InputField(title: "Leaderboard Nickname", text: $viewModel.nickName, placeholder: "avoid profanities")
+                InputField(title: "Email Address *", text: $viewModel.email, placeholder: "e.g: solidsnake@gmail.com", keyboardType: .emailAddress)
+                InputField(title: "Student Number *", text: $viewModel.studentNumber, placeholder: "Input your student number", keyboardType: .numberPad)
+                    .onChange(of: viewModel.studentNumber) { newValue in
                         if newValue.count > 6 {
-                            studentNumber = String(newValue.prefix(6))
+                            viewModel.studentNumber = String(newValue.prefix(6))
                         }
                     }
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Password *")
-                    .font(.subheadline)
-                SecureField("Input your password", text: $password)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Confirm Password *")
-                    .font(.subheadline)
-                SecureField("Confirm your password", text: $confirmPassword)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                SecureInputField(title: "Password *", text: $viewModel.password, placeholder: "Input your password")
+                SecureInputField(title: "Confirm Password *", text: $viewModel.confirmPassword, placeholder: "Confirm your password")
             }
             
             HStack {
                 Text("*Mandatory Fields")
-                    .font(.footnote)
+                    .font(.caption)
                 Spacer()
             }
             
+            // Sign Up Button
             Button(action: {
-                // check passwords match then call viewModel method
+                viewModel.register()
             }) {
                 Text("Sign up")
-                    .frame(maxWidth: .infinity)
-                    .padding()
+                    .font(.subheadline)
+                    .fontWeight(.bold)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(viewModel.isFormValid ? Theme.purple : Color.gray)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
+                    .padding(.horizontal, 3)
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(!isFormValid)
+            .disabled(!viewModel.isFormValid)
+
+            //add divider line
             
+            // Sign In Link
             HStack {
                 Text("Already have an account?")
-                Text("Sign in")
-                    .underline()
-                    .foregroundStyle(Theme.purple)
-                    .onTapGesture {
-                        // navigate to loginView
-                    }
+                NavigationLink(destination: LoginView()) {
+                    Text("Sign in")
+                        .underline()
+                        .foregroundColor(Color.blue)
+                }
             }
         }
-        .padding(.horizontal, 25)
+        .padding()
         .applyHackleberryTheme()
+    }
+}
+
+struct InputField: View {
+    let title: String
+    @Binding var text: String
+    let placeholder: String
+    var keyboardType: UIKeyboardType = .default
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.footnote)
+            TextField(placeholder, text: $text)
+                .padding()
+                .frame(height: 50)
+                .background(Color.white)
+                .cornerRadius(10)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray, lineWidth: 1))
+                .keyboardType(keyboardType)
+        }
+    }
+}
+
+struct SecureInputField: View {
+    let title: String
+    @Binding var text: String
+    let placeholder: String
+    @State private var isPasswordVisible = false
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.footnote)
+            HStack {
+                if isPasswordVisible {
+                    TextField(placeholder, text: $text)
+                        .padding()
+                } else {
+                    SecureField(placeholder, text: $text)
+                        .padding()
+                }
+                Button(action: {
+                    isPasswordVisible.toggle()
+                }) {
+                    Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
+                        .foregroundColor(.gray)
+                }
+                .padding(.trailing, 8)
+            }
+            .frame(height: 50)
+            .background(Color.white)
+            .cornerRadius(10)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray, lineWidth: 1))
+        }
     }
 }
 
