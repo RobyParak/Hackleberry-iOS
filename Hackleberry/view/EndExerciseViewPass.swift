@@ -67,7 +67,7 @@ struct EndExerciseViewPass: View {
                     .padding(.top, geometry.size.height * 0.02)
                 
                 VStack(spacing: geometry.size.height * 0.02) {
-                    NavigationLink(destination: LeaderboardView()) {
+                    NavigationLink(destination: LeaderboardView(viewModel: LeaderboardViewModel(courseID: UUID()))) {
                         HStack {
                             Image("leaderboard")
                                 .foregroundColor(Theme.orange)
