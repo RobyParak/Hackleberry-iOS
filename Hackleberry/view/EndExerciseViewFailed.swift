@@ -73,7 +73,10 @@ struct ExerciseViewFailed: View {
 
 struct ExerciseViewFailed_Previews: PreviewProvider {
     static var previews: some View {
-        let mockLandingPageViewModel = LandingPageViewModel()
+        let sessionManager = SessionManager.shared
+
+        // Create a mock LandingPageViewModel
+        let mockLandingPageViewModel = LandingPageViewModel(sessionManager: sessionManager)
         mockLandingPageViewModel.student = Student(
             id: UUID(),
             firstName: "Tudor",
@@ -86,6 +89,7 @@ struct ExerciseViewFailed_Previews: PreviewProvider {
         return NavigationView {
             ExerciseViewFailed()
                 .environmentObject(mockLandingPageViewModel)
+                .environmentObject(sessionManager) 
         }
     }
 }
