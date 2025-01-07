@@ -105,11 +105,18 @@ struct EndExerciseViewPass: View {
 
 struct EndExerciseViewPass_Previews: PreviewProvider {
     static var previews: some View {
-        let mockLandingPageViewModel = LandingPageViewModel()
-        mockLandingPageViewModel.student = Student(id: UUID(),  firstName: "Tudor",
-                                                   lastName: "Mock", email: "tudor.mock@example.com", groupIds: []) // Mock student data
+        let sessionManager = SessionManager.shared
+
+        let mockLandingPageViewModel = LandingPageViewModel(sessionManager: sessionManager)
+        mockLandingPageViewModel.student = Student(
+            id: UUID(),
+            firstName: "Tudor",
+            lastName: "Mock",
+            email: "tudor.mock@example.com",
+            groupIds: []
+        ) // Mock student data
         mockLandingPageViewModel.isPartOfGroup = true // Mock group status
-        
+
         let mockEndExerciseViewModel = EndExerciseViewModel()
         mockEndExerciseViewModel.xpGained = 10
         mockEndExerciseViewModel.streakBonus = 1.5
@@ -119,7 +126,8 @@ struct EndExerciseViewPass_Previews: PreviewProvider {
 
         return NavigationView {
             EndExerciseViewPass(viewModel: mockEndExerciseViewModel)
-                .environmentObject(mockLandingPageViewModel) // Provide environment object
+                .environmentObject(mockLandingPageViewModel)
+                .environmentObject(sessionManager) 
         }
     }
 }

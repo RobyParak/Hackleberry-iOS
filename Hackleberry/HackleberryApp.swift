@@ -7,11 +7,13 @@ import SwiftUI
 
 @main
 struct HackleberryApp: App {
+    
     var body: some Scene {
         WindowGroup {
             NavigationView {
                 LandingPageView()
-                    .environmentObject(LandingPageViewModel())
+                    .environmentObject(SessionManager.shared)
+                    .environmentObject(LandingPageViewModel(sessionManager: SessionManager.shared))
                     .applyHackleberryTheme()
             }
         }

@@ -12,9 +12,11 @@ class LoginViewModel: ObservableObject {
     @Published var isLoggedIn: Bool = false
 
     private let authService: AuthService
+    private let sessionManager: SessionManager
 
-    init(authService: AuthService = AuthService()) {
+    init(authService: AuthService = AuthService(), sessionManager: SessionManager = .shared) {
         self.authService = authService
+        self.sessionManager = sessionManager
     }
 
     func login() {
@@ -32,7 +34,11 @@ class LoginViewModel: ObservableObject {
                     self.showError = false
                     self.errorMessage = ""
                     self.isLoggedIn = true
-                    print("Login successful: Token \(response.token)")
+                    
+                    // Update SessionManager with login data
+                    self.sessionManager.logIn(studentID: response.userId,
+                                              jwtToken: response.token,
+                                              refreshToken: response.refreshToken)
                 case .failure(let error):
                     let networkError = ErrorHandler.handleNetworkError(statusCode: nil, error: error)
                     self.showError = true
@@ -42,4 +48,3 @@ class LoginViewModel: ObservableObject {
         }
     }
 }
-

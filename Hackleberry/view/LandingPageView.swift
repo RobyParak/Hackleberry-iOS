@@ -11,6 +11,7 @@ import SwiftUI
 
 struct LandingPageView: View {
     @EnvironmentObject var landingPageViewModel: LandingPageViewModel
+    @EnvironmentObject var sessionManager: SessionManager 
     @StateObject private var enrolledClassViewModel = EnrolledClassViewModel()
     
     var body: some View {
@@ -64,15 +65,11 @@ struct LandingPageView: View {
 
 struct LandingPageView_Previews: PreviewProvider {
     static var previews: some View {
-        Group {
-            LandingPageView()
-                .environmentObject(LandingPageViewModel.previewWithoutGroup())
-                .previewDisplayName("Without Group")
-            
-            LandingPageView()
-                .environmentObject(LandingPageViewModel.previewWithGroup())
-                .previewDisplayName("With Group")
-        }
+        let sessionManager = SessionManager.shared
+        sessionManager.logIn(studentID: "12345", jwtToken: "mockToken", refreshToken: "mockRefreshToken")
+
+        return LandingPageView()
+            .environmentObject(sessionManager)
+            .environmentObject(LandingPageViewModel(sessionManager: sessionManager))
     }
 }
-
