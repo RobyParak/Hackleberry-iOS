@@ -69,7 +69,7 @@ struct SpecialButtonStyle: ViewModifier {
 
 struct Theme {
     static let gradientBackground = LinearGradient(
-        gradient: Gradient(colors: [Color(hex: "#434141"), Color(hex: "#444444").opacity(0.64)]),
+        gradient: Gradient(colors: [Color(hex: "#434141"), Color(hex: "#444444").opacity(0.88)]),
         startPoint: .top,
         endPoint: .bottom
     )
