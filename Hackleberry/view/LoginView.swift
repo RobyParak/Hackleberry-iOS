@@ -42,7 +42,7 @@ struct LoginView: View {
                     .padding()
                     .frame(height: 50)
                     .background(Color.white)
-                    .cornerRadius(10) // Rounded corners
+                    .cornerRadius(10) 
                     .foregroundColor(Theme.darkGray)
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray, lineWidth: 1))
                     .keyboardType(.emailAddress)
@@ -101,12 +101,11 @@ struct LoginView: View {
             .disabled(!viewModel.isFormValid)
             
             // Forgot Password
-            Button(action: {
-                // Trigger forgotPasswordOverlay logic
-            }) {
+            NavigationLink(destination: ResetPasswordView()) {
                 Text("Forgot password?")
                     .font(.callout)
-                    .foregroundColor(Color.white)
+                    .fontWeight(.bold)
+                    .foregroundColor(Color.blue)
             }
             
             // Divider Line
