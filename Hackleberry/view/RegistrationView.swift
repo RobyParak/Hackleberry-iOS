@@ -36,7 +36,7 @@ struct RegistrationView: View {
             Group {
                 InputField(title: "First Name *", text: $viewModel.firstName, placeholder: "e.g: Snake")
                 InputField(title: "Last Name *", text: $viewModel.lastName, placeholder: "e.g: Solid")
-                InputField(title: "Leaderboard Nickname", text: $viewModel.nickName, placeholder: "avoid profanities")
+                InputField(title: "Leaderboard Nickname", text: $viewModel.nickName, placeholder: "Avoid profanities")
                 InputField(title: "Email Address *", text: $viewModel.email, placeholder: "e.g: solidsnake@gmail.com", keyboardType: .emailAddress)
                 InputField(title: "Student Number *", text: $viewModel.studentNumber, placeholder: "Input your student number", keyboardType: .numberPad)
                     .onChange(of: viewModel.studentNumber) { newValue in
@@ -65,7 +65,7 @@ struct RegistrationView: View {
                     .background(viewModel.isFormValid ? Theme.purple : Color.gray)
                     .foregroundColor(.white)
                     .cornerRadius(10)
-                    .padding(.horizontal, 3)
+                    .padding(.horizontal, 4)
             }
             .disabled(!viewModel.isFormValid)
 

@@ -9,5 +9,5 @@ class NetworkConfig {
     private init() {}
 
     // Base URL for the API - all services using this for now
-    let baseUrl: String = "http://localhost:8080/"
+    let baseUrl: String = "http://localhost:1032/"
 }
