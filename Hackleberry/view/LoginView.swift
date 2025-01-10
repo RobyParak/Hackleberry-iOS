@@ -101,7 +101,7 @@ struct LoginView: View {
             .disabled(!viewModel.isFormValid)
             
             // Forgot Password
-            NavigationLink(destination: ResetPasswordView()) {
+            NavigationLink(destination: ForgotPasswordView()) {
                 Text("Forgot password?")
                     .font(.callout)
                     .fontWeight(.bold)
