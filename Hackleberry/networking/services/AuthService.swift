@@ -48,14 +48,23 @@ class AuthService: AuthServiceAPI {
 
         do {
             let jsonData = try JSONEncoder().encode(dto)
+            print("Encoded JSON: \(String(data: jsonData, encoding: .utf8) ?? "Invalid JSON")")
             request.httpBody = jsonData
         } catch {
+            print("Encoding Error: \(error.localizedDescription)")
             completion(.failure(NetworkError.encodingError))
             return
         }
 
         networkClient.performRequest(request: request) { (result: Result<EmptyResponse, Error>) in
-            completion(result.map { _ in () })
+            switch result {
+            case .success:
+                print("Registration successful")
+                completion(.success(()))
+            case .failure(let error):
+                print("Registration failed with error: \(error.localizedDescription)")
+                completion(.failure(error))
+            }
         }
     }
 
