@@ -9,13 +9,14 @@ import SwiftUI
 struct DragAndDropQuestion: View {
     let question: Question
     let onAnswerSelected: (Option) -> Void
-    let selectedOptionId: UUID?
-    let isCorrect: Bool?
-    let isConfirmEnabled: Bool
-
+    let selectedOptionId: UUID? // Tracks the currently selected option's ID
+    let isConfirmEnabled: Bool // Enable or disable confirm button
+    
     var body: some View {
         VStack(spacing: 16) {
             if case .dragAndDropQuestion(_, _, let codeBlockText, _, let options, _) = question {
+                
+                // Code Block with Drag-and-Drop functionality
                 DragAndDropCodeBlock(
                     content: codeBlockText ?? "",
                     options: options
@@ -26,24 +27,13 @@ struct DragAndDropQuestion: View {
                     }
                 }
                 .frame(maxHeight: 300)
-
-                // Confirm Button
-                Button("Confirm") {
-                    // No logic here; the parent handles validation
-                }
-                .disabled(!isConfirmEnabled)
-                .padding()
+                
+                
             } else {
+                // Fallback for invalid question type
                 Text("Invalid question type for Drag and Drop.")
                     .foregroundColor(.red)
                     .padding()
-            }
-
-            // Show validation result
-            if let isCorrect = isCorrect {
-                Text(isCorrect ? "Correct!" : "Not Quite")
-                    .font(.headline)
-                    .foregroundColor(isCorrect ? .green : .red)
             }
         }
         .padding()

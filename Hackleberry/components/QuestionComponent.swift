@@ -40,7 +40,6 @@ struct QuestionComponent: View {
                         onAnswerSelected(option) // Callback to parent
                     },
                     selectedOptionId: selectedAnswerId,
-                    isCorrect: isCorrect,
                     isConfirmEnabled: selectedAnswerId != nil
            )
             case .matchingQuestion:
