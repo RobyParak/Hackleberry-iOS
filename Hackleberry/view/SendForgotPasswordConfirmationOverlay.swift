@@ -1,10 +1,10 @@
 //
-//  SendResetPasswordConfirmationOverlay.swift
+//  SendForgotPasswordConfirmationOverlay.swift
 //  Hackleberry
 //
 import SwiftUI
 
-struct SendResetPasswordConfirmationOverlay: View {
+struct SendForgotPasswordConfirmationOverlay: View {
     let email: String
     @Binding var showOverlay: Bool // Bind to the parent view's state
     
@@ -14,7 +14,7 @@ struct SendResetPasswordConfirmationOverlay: View {
             Color.black.opacity(0.5)
                 .ignoresSafeArea()
                 .onTapGesture {
-                    showOverlay = false
+                    showOverlay = false // this closes the overlay if outside of it is tapped
                 }
 
             VStack(spacing: 16) {
@@ -42,7 +42,7 @@ struct SendResetPasswordConfirmationOverlay: View {
                     .fontWeight(.semibold)
                     .multilineTextAlignment(.center)
 
-                Text("If there is an account associated to this email address, you will receive a reset password link.")
+                Text("If there is an account associated to this email address, you will receive a forgot password link.")
                     .font(.headline)
                     .foregroundColor(Theme.white)
                     .multilineTextAlignment(.center)

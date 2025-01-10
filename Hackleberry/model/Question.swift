@@ -17,13 +17,19 @@ enum QuestionTypeEnums: Decodable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
-        let rawType = try container.decode(String.self).lowercased()
-        switch rawType {
-        case "multiple_choice": self = .multipleChoice
-        case "true_false": self = .trueFalse
-        case "dropdown": self = .dropdown
-        case "drag_and_drop": self = .dragAndDrop
-        case "matching": self = .matching
+        let rawType = try container.decode(String.self)
+
+        switch rawType.lowercased() {
+        case "draganddrop", "drag_and_drop":
+            self = .dragAndDrop
+        case "dropdown":
+            self = .dropdown
+        case "multiplechoice", "multiple_choice":
+            self = .multipleChoice
+        case "truefalse", "true_false":
+            self = .trueFalse
+        case "matching":
+            self = .matching
         default:
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown question type: \(rawType)")
         }
@@ -148,83 +154,63 @@ enum Question: Decodable, Identifiable {
     }
 
     init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        let type = try container.decode(QuestionTypeEnums.self, forKey: .type)
+        do {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            let type = try container.decode(QuestionTypeEnums.self, forKey: .type)
 
-        switch type {
-        case .multipleChoice:
-            let id = try container.decode(String.self, forKey: .id)
-            let explanation = try container.decodeIfPresent(String.self, forKey: .explanation)
-            let codeBlockText = try container.decodeIfPresent(String.self, forKey: .codeBlockText)
-            let questionText = try container.decode(String.self, forKey: .questionText)
-            let answers = try container.decode([Option].self, forKey: .answerOptions)
-            self = .multipleChoiceQuestion(
-                id: id,
-                explanation: explanation,
-                codeBlockText: codeBlockText,
-                questionText: questionText,
-                answers: answers,
-                type: type
-            )
-        case .trueFalse:
-            let id = try container.decode(String.self, forKey: .id)
-            let questionText = try container.decodeIfPresent(String.self, forKey: .questionText)
-            let codeBlockText = try container.decodeIfPresent(String.self, forKey: .codeBlockText)
-            let explanation = try container.decodeIfPresent(String.self, forKey: .explanation)
-            let answers = try container.decode([Option].self, forKey: .answerOptions)
-            self = .trueFalseQuestion(
-                id: id,
-                questionText: questionText,
-                codeBlockText: codeBlockText,
-                explanation: explanation,
-                answers: answers,
-                type: type
-            )
-        case .dropdown:
-            let id = try container.decode(String.self, forKey: .id)
-            let explanation = try container.decodeIfPresent(String.self, forKey: .explanation)
-            let codeBlockText = try container.decode(String.self, forKey: .codeBlockText)
-            let options = try container.decode([Option].self, forKey: .answerOptions)
-            self = .dropdownQuestion(
-                id: id,
-                explanation: explanation,
-                codeBlockText: codeBlockText,
-                options: options,
-                type: type
-            )
-        case .dragAndDrop:
-            let id = try container.decode(String.self, forKey: .id)
-            let explanation = try container.decodeIfPresent(String.self, forKey: .explanation)
-            let codeBlockText = try container.decodeIfPresent(String.self, forKey: .codeBlockText)
-            let questionText = try container.decode(String.self, forKey: .questionText)
-            let answers = try container.decode([Option].self, forKey: .answerOptions)
-            self = .dragAndDropQuestion(
-                id: id,
-                explanation: explanation,
-                codeBlockText: codeBlockText,
-                questionText: questionText,
-                answers: answers,
-                type: type
-            )
-        case .matching:
-            let id = try container.decode(String.self, forKey: .id)
-            let explanation = try container.decodeIfPresent(String.self, forKey: .explanation)
-            let leftColumnTitle = try container.decode(String.self, forKey: .leftColumnTitle)
-            let rightColumnTitle = try container.decode(String.self, forKey: .rightColumnTitle)
-            let leftColumn = try container.decode([MatchingLeftColumnQuestion].self, forKey: .leftColumn)
-            let rightColumn = try container.decode([MatchingRightColumnAnswer].self, forKey: .rightColumn)
-            self = .matchingQuestion(
-                id: id,
-                explanation: explanation,
-                leftColumnTitle: leftColumnTitle,
-                rightColumnTitle: rightColumnTitle,
-                leftColumn: leftColumn,
-                rightColumn: rightColumn,
-                type: type
-            )
+            switch type {
+            case .trueFalse:
+                self = .trueFalseQuestion(
+                    id: try container.decode(String.self, forKey: .id),
+                    questionText: try container.decodeIfPresent(String.self, forKey: .questionText),
+                    codeBlockText: try container.decodeIfPresent(String.self, forKey: .codeBlockText),
+                    explanation: try container.decodeIfPresent(String.self, forKey: .explanation),
+                    answers: try container.decode([Option].self, forKey: .answerOptions),
+                    type: type
+                )
+            case .multipleChoice:
+                self = .multipleChoiceQuestion(
+                    id: try container.decode(String.self, forKey: .id),
+                    explanation: try container.decodeIfPresent(String.self, forKey: .explanation),
+                    codeBlockText: try container.decodeIfPresent(String.self, forKey: .codeBlockText),
+                    questionText: try container.decode(String.self, forKey: .questionText),
+                    answers: try container.decode([Option].self, forKey: .answerOptions),
+                    type: type
+                )
+            case .dragAndDrop:
+                self = .dragAndDropQuestion(
+                    id: try container.decode(String.self, forKey: .id),
+                    explanation: try container.decodeIfPresent(String.self, forKey: .explanation),
+                    codeBlockText: try container.decodeIfPresent(String.self, forKey: .codeBlockText),
+                    questionText: try container.decode(String.self, forKey: .questionText),
+                    answers: try container.decode([Option].self, forKey: .answerOptions),
+                    type: type
+                )
+            case .dropdown:
+                self = .dropdownQuestion(
+                    id: try container.decode(String.self, forKey: .id),
+                    explanation: try container.decodeIfPresent(String.self, forKey: .explanation),
+                    codeBlockText: try container.decode(String.self, forKey: .codeBlockText),
+                    options: try container.decode([Option].self, forKey: .answerOptions),
+                    type: type
+                )
+            case .matching:
+                self = .matchingQuestion(
+                    id: try container.decode(String.self, forKey: .id),
+                    explanation: try container.decodeIfPresent(String.self, forKey: .explanation),
+                    leftColumnTitle: try container.decode(String.self, forKey: .leftColumnTitle),
+                    rightColumnTitle: try container.decode(String.self, forKey: .rightColumnTitle),
+                    leftColumn: try container.decode([MatchingLeftColumnQuestion].self, forKey: .leftColumn),
+                    rightColumn: try container.decode([MatchingRightColumnAnswer].self, forKey: .rightColumn),
+                    type: type
+                )
+            }
+        } catch {
+            print("Decoding failed for Question: \(error.localizedDescription)")
+            throw error
         }
     }
-
+  
     private enum CodingKeys: String, CodingKey {
         case id
         case explanation
@@ -259,19 +245,20 @@ struct DropdownApiResponse {
     let type: String
 }
 
-struct DragAndDropApiResponse{
+struct DragAndDropApiResponse: Decodable {
     let id: String
     let explanation: String
     let codeBlockText: String
     let options: [Option]
     let type: String
-    
 }
 
 struct Option: Decodable, Identifiable {
     let id: UUID
     let text: String
     let isCorrect: Bool
+    let codeBlockFinder: String? // For drag-and-drop questions / optional
+    let answerType: String?     // Handle optional field if it exists only CMS needs this. 
 }
 
 extension Question {

@@ -1,6 +1,11 @@
+//
+//  ForgotPasswordView.swift
+//  Hackleberry
+//
+
 import SwiftUI
 
-struct ResetPasswordView: View {
+struct ForgotPasswordView: View {
     @StateObject private var viewModel = ForgotPasswordViewModel()
     @State private var showOverlay = false // State for overlay display
     @State private var errorMessage: String? = nil
@@ -63,7 +68,7 @@ struct ResetPasswordView: View {
                         }
                     }
                 }) {
-                    Text("Send Reset Password")
+                    Text("Send Forgot Password Email")
                         .font(.subheadline)
                         .fontWeight(.bold)
                         .frame(maxWidth: .infinity, minHeight: 50)
@@ -102,14 +107,14 @@ struct ResetPasswordView: View {
             .padding()
             .applyHackleberryTheme()
             .overlay(
-                showOverlay ? SendResetPasswordConfirmationOverlay(email: viewModel.email, showOverlay: $showOverlay) : nil
+                showOverlay ? SendForgotPasswordConfirmationOverlay(email: viewModel.email, showOverlay: $showOverlay) : nil
             )
         }
     }
 }
 
-struct ResetPasswordView_Previews: PreviewProvider {
+struct ForgotPasswordView_Previews: PreviewProvider {
     static var previews: some View {
-        ResetPasswordView()
+        ForgotPasswordView()
     }
 }

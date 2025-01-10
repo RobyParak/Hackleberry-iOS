@@ -41,18 +41,19 @@ class MockDataLoader {
     
     private static func loadJson<T: Decodable>(filename: String, type: T.Type) -> T? {
         guard let url = Bundle.main.url(forResource: filename, withExtension: "json") else {
-            return nil
-        }
-        guard let data = try? Data(contentsOf: url) else {
-            print("Failed to load data from \(filename).json")
+            print("JSON file \(filename) not found.")
             return nil
         }
 
-        let decoder = JSONDecoder()
         do {
-            return try decoder.decode(T.self, from: data)
+            let data = try Data(contentsOf: url)
+            print("JSON file size: \(data.count) bytes")
+            let decoder = JSONDecoder()
+            let result = try decoder.decode(T.self, from: data)
+            print("Successfully decoded JSON")
+            return result
         } catch {
-            print("Error decoding \(filename).json: \(error)")
+            print("Error decoding \(filename): \(error.localizedDescription)")
             return nil
         }
     }
