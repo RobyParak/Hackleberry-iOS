@@ -1,0 +1,13 @@
+//
+//  StudentServiceApi.swift
+//  Hackleberry
+//
+import Foundation
+
+protocol StudentServiceApi {
+    func fetchStudentById(id: UUID, completion: @escaping (Result<Student, Error>) -> Void)
+ //   func fetchStudentStats(id: UUID, completion: @escaping (Result<Stats, Error>) -> Void)
+    func fetchStudentCourses(id: UUID, completion: @escaping (Result<[Course], Error>) -> Void)
+ //   func fetchStudentAchievements(id: UUID, completion: @escaping (Result<[Achievement], Error>) -> Void)
+    func updateStudent(id: UUID, student: PutStudentDTO, completion: @escaping (Result<Student, Error>) -> Void)
+}

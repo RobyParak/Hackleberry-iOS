@@ -4,7 +4,7 @@
 //
 import Foundation
 
-struct Student {
+struct Student : Codable{
     let id: UUID
     let firstName: String
     let lastName: String
