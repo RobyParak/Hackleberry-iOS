@@ -3,49 +3,58 @@
 //  Hackleberry
 //
 import Foundation
-import Combine
 
 class SessionManager: ObservableObject {
-    @Published var studentID: String?
     @Published var jwtToken: String?
-    @Published var refreshToken: String?
     @Published var isLoggedIn: Bool = false
 
     static let shared = SessionManager() // Singleton
 
     private init() {}
 
-    func logIn(studentID: String, jwtToken: String, refreshToken: String) {
-        self.studentID = studentID
+    func logIn(jwtToken: String) {
         self.jwtToken = jwtToken
-        self.refreshToken = refreshToken
         self.isLoggedIn = true
-
-        saveTokensToKeychain(jwtToken: jwtToken, refreshToken: refreshToken)
+        saveTokenToKeychain(jwtToken: jwtToken)
     }
 
     func logOut() {
-        self.studentID = nil
         self.jwtToken = nil
-        self.refreshToken = nil
         self.isLoggedIn = false
-
-        // Clear tokens from secure storage
-        clearTokensFromKeychain()
+        clearKeychain()
     }
 
-    func refreshSession(newJwtToken: String) {
-        self.jwtToken = newJwtToken
-        // Optionally save the updated JWT token in Keychain
-        saveTokensToKeychain(jwtToken: newJwtToken, refreshToken: self.refreshToken ?? "")
+    private func saveTokenToKeychain(jwtToken: String) {
+        // Save JWT token to secure storage
     }
 
-    // MARK: - Keychain Helpers (placeholder methods)
-    private func saveTokensToKeychain(jwtToken: String, refreshToken: String) {
-        // Use Keychain to securely store tokens
+    private func clearKeychain() {
+        // Clear stored JWT token from secure storage
     }
 
-    private func clearTokensFromKeychain() {
-        // Use Keychain to clear stored tokens
+    func decodeJWT() -> [String: Any]? {
+        guard let jwtToken = jwtToken else { return nil }
+        let segments = jwtToken.split(separator: ".")
+        guard segments.count == 3 else { return nil } // JWT should have 3 parts
+        let payloadSegment = segments[1]
+
+        guard let payloadData = Data(base64Encoded: String(payloadSegment)
+                                        .replacingOccurrences(of: "-", with: "+")
+                                        .replacingOccurrences(of: "_", with: "/")) else {
+            return nil
+        }
+
+        do {
+            let json = try JSONSerialization.jsonObject(with: payloadData, options: [])
+            return json as? [String: Any]
+        } catch {
+            print("Failed to decode JWT payload: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
+    func getStudentID() -> String? {
+        guard let payload = decodeJWT() else { return nil }
+        return payload["sub"] as? String
     }
 }
