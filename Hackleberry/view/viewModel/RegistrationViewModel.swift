@@ -35,24 +35,9 @@ final class RegistrationViewModel: ObservableObject {
         return NSPredicate(format: "SELF MATCHES %@", emailRegex).evaluate(with: email)
     }
     
-    private func isValidPassword(_ password: String) -> Bool {
-        let passwordRegex = "^(?=.*[0-9])(?=.*[!@#$%^&*(),.?\":{}|<>]).{8,}$"
-        return NSPredicate(format: "SELF MATCHES %@", passwordRegex).evaluate(with: password)
-    }
-    
     func register() {
         guard isFormValid else {
             errorMessage = "Please fill all mandatory fields correctly."
-            return
-        }
-        
-        guard password == confirmPassword else {
-            errorMessage = "Passwords do not match."
-            return
-        }
-        
-        guard isValidPassword(password) else {
-            errorMessage = "Password must be at least 8 characters long, contain a number, and a special symbol."
             return
         }
         
@@ -62,6 +47,7 @@ final class RegistrationViewModel: ObservableObject {
         let dto = RegisterStudentDTO(
             email: email,
             password: password,
+            confirmPassword: confirmPassword,
             firstName: firstName,
             lastName: lastName,
             studentNumber: studentNumber,
