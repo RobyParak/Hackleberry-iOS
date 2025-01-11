@@ -40,7 +40,6 @@ class LoginViewModel: ObservableObject {
                     self.isLoggedIn = true // Only set isLoggedIn to true on success
                     let jwtToken = response.accessToken
                     self.sessionManager.logIn(jwtToken: jwtToken)
-                    print("login is working")
                 case .failure(let error):
                     self.handleError(error)
                 }

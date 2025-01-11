@@ -102,7 +102,6 @@ struct LoginView: View {
                 .disabled(!viewModel.isFormValid)
                 .onChange(of: viewModel.isLoggedIn) { isLoggedIn in
                     if isLoggedIn {
-                        print("Navigating to LandingPageView") // Debug
                         navigationPath.append("LandingPage")
                     }
                 }
