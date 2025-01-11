@@ -14,25 +14,33 @@ class AuthService: AuthServiceAPI {
     }
 
     func login(email: String, password: String, completion: @escaping (Result<LoginResponseDTO, Error>) -> Void) {
-        let endpoint = "\(authPath)login"
-        guard let url = networkClient.createUrl(for: endpoint) else {
-            completion(.failure(NetworkError.invalidUrl))
-            return
-        }
+           let endpoint = "\(authPath)login"
+           guard let url = networkClient.createUrl(for: endpoint) else {
+               completion(.failure(NetworkError.invalidUrl))
+               return
+           }
 
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+           var request = URLRequest(url: url)
+           request.httpMethod = "POST"
+           request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
-        let body = ["email": email, "password": password]
-        do {
-            request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
-        } catch {
-            completion(.failure(NetworkError.encodingError))
-            return
-        }
-
-        networkClient.performRequest(request: request, completion: completion)
+           let body = ["email": email, "password": password]
+           do {
+               request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
+           } catch {
+               completion(.failure(NetworkError.encodingError))
+               return
+           }
+        networkClient.performRequest(request: request) { (result: Result<LoginResponseDTO, Error>) in
+             switch result {
+             case .success(let response):
+                 print("Login successful")
+                 completion(.success(response))
+             case .failure(let error):
+                 print("Login failed with error: \(error.localizedDescription)")
+                 completion(.failure(error))
+             }
+         }
     }
 
     func register(dto: RegisterStudentDTO, completion: @escaping (Result<Void, Error>) -> Void) {

@@ -59,17 +59,8 @@ struct LandingPageView: View {
                 landingPageViewModel.checkStudentStatus()
             }
             .applyHackleberryTheme()
+            .navigationBarBackButtonHidden(true) // Disable back navigation
         }
     }
 }
 
-struct LandingPageView_Previews: PreviewProvider {
-    static var previews: some View {
-        let sessionManager = SessionManager.shared
-        sessionManager.logIn(studentID: "12345", jwtToken: "mockToken", refreshToken: "mockRefreshToken")
-
-        return LandingPageView()
-            .environmentObject(sessionManager)
-            .environmentObject(LandingPageViewModel(sessionManager: sessionManager))
-    }
-}

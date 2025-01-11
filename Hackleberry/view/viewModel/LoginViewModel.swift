@@ -10,22 +10,26 @@ class LoginViewModel: ObservableObject {
     @Published var showError: Bool = false
     @Published var errorMessage: String = ""
     @Published var isLoggedIn: Bool = false
-
+    
     private let authService: AuthService
     private let sessionManager: SessionManager
-
+    
+    var isFormValid: Bool {
+        !email.isEmpty && !password.isEmpty
+    }
+    
     init(authService: AuthService = AuthService(), sessionManager: SessionManager = .shared) {
         self.authService = authService
         self.sessionManager = sessionManager
     }
-
-    func login() {
-        guard !email.isEmpty && !password.isEmpty else {
+    
+   func login() {
+        guard isFormValid else {
             showError = true
             errorMessage = "Both fields are required."
             return
         }
-
+        
         authService.login(email: email, password: password) { [weak self] result in
             guard let self = self else { return }
             DispatchQueue.main.async {
@@ -33,18 +37,23 @@ class LoginViewModel: ObservableObject {
                 case .success(let response):
                     self.showError = false
                     self.errorMessage = ""
-                    self.isLoggedIn = true
-                    
-                    // Update SessionManager with login data
-                    self.sessionManager.logIn(studentID: response.userId,
-                                              jwtToken: response.token,
-                                              refreshToken: response.refreshToken)
+                    self.isLoggedIn = true // Only set isLoggedIn to true on success
+                    let jwtToken = response.accessToken
+                    self.sessionManager.logIn(jwtToken: jwtToken)
+                    print("login is working")
                 case .failure(let error):
-                    let networkError = ErrorHandler.handleNetworkError(statusCode: nil, error: error)
-                    self.showError = true
-                    self.errorMessage = networkError.localizedDescription
+                    self.handleError(error)
                 }
             }
+         }
+    }
+    
+    private func handleError(_ error: Error) {
+        if let networkError = error as? NetworkError {
+            self.errorMessage = networkError.localizedDescription
+        } else {
+            self.errorMessage = "An unknown error occurred. Please try again."
         }
+        self.showError = true
     }
 }
