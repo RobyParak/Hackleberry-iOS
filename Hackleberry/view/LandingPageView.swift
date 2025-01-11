@@ -56,7 +56,7 @@ struct LandingPageView: View {
                 }
             }
             .onAppear {
-                landingPageViewModel.checkStudentStatus()
+//landingPageViewModel.checkStudentStatus()
             }
             .applyHackleberryTheme()
             .navigationBarBackButtonHidden(true) // Disable back navigation
