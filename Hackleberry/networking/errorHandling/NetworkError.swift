@@ -15,6 +15,7 @@ enum NetworkError: Error {
     case serverError(statusCode: Int, message: String?)
     case timeout
     case unknownError
+    case unauthorized
 
     var localizedDescription: String {
         switch self {
@@ -34,6 +35,8 @@ enum NetworkError: Error {
             return "The request timed out. Please try again."
         case .unknownError:
             return "An unknown error occurred."
+        case .unauthorized:
+            return "You are not authorized to access this resource."
         }
     }
 }
