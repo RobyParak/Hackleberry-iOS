@@ -55,4 +55,44 @@ class StudentService: StudentServiceApi {
 
         networkClient.performRequest(request: request, completion: completion)
     }
+    
+    func joinAGroup(joinCode: String, completion: @escaping (Result<Void, Error>) -> Void) {
+        guard let url = networkClient.createUrl(for: "students/join") else {
+            completion(.failure(NetworkError.invalidUrl))
+            return
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        // Add JWT token from SessionManager
+        if let token = SessionManager.shared.jwtToken {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        } else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
+
+        // Create the request body
+        let body = ["joinCode": joinCode]
+        do {
+            let jsonData = try JSONSerialization.data(withJSONObject: body, options: [])
+            request.httpBody = jsonData
+        } catch {
+            completion(.failure(NetworkError.encodingError))
+            return
+        }
+
+        // Perform the network request
+        networkClient.performRequest(request: request) { (result: Result<Data, Error>) in
+            switch result {
+            case .success:
+                completion(.success(()))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
 }
