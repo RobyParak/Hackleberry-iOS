@@ -35,12 +35,18 @@ class SessionManager: ObservableObject {
     func decodeJWT() -> [String: Any]? {
         guard let jwtToken = jwtToken else { return nil }
         let segments = jwtToken.split(separator: ".")
-        guard segments.count == 3 else { return nil } // JWT should have 3 parts
-        let payloadSegment = segments[1]
+        guard segments.count == 3 else { return nil } 
+        var payloadSegment = String(segments[1])
 
-        guard let payloadData = Data(base64Encoded: String(payloadSegment)
-                                        .replacingOccurrences(of: "-", with: "+")
-                                        .replacingOccurrences(of: "_", with: "/")) else {
+        payloadSegment = payloadSegment
+            .replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        while payloadSegment.count % 4 != 0 {
+            payloadSegment.append("=") // Add padding
+        }
+
+        guard let payloadData = Data(base64Encoded: payloadSegment) else {
+            print("Failed to decode Base64 payload.")
             return nil
         }
 

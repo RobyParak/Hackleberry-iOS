@@ -9,7 +9,5 @@ class NetworkConfig {
     private init() {}
 
     // Base URL for the API - all services using this for now
-    let baseUrl: String = "http://localhost:1032/"
-    // actual URL for BE
-    // http://api-delta.apps.inholland.hcs-lab.nl
+    let baseUrl: String = "http://api-delta.apps.inholland.hcs-lab.nl/"
 }
