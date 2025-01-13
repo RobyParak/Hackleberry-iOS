@@ -65,18 +65,6 @@
         ]
     },
     {
-        "id": "2b9c3c89-7af5-4723-99b0-f98ae0c1b7e8",
-        "explanation": "The correct answer is 'void' because it specifies no return type.",
-        "codeBlockText": "public static **DROPDOWN** main(String[] args) { System.out.println(\"Hello, World!\"); }",
-        "questionType": "DROPDOWN",
-        "answerOptions": [
-            { "id": "2a9e873d-ef68-4cfa-9e6e-680e2c8776eb", "text": "void", "isCorrect": true },
-            { "id": "c5b9ea0c-2db3-4b9d-b148-c6cb9dc295c3", "text": "int", "isCorrect": false },
-            { "id": "faef6e5f-e10b-4874-8052-dcb838fe9a18", "text": "string", "isCorrect": false },
-            { "id": "a3d3d5f6-7b9f-45d6-b4f3-356b6d7236e1", "text": "decimal", "isCorrect": false }
-        ]
-    },
-    {
         "id": "8a6e54f4-2f68-4c8e-96c9-d1c4d4f98365",
         "explanation": "Match the correct programming output with the input.",
         "leftColumnTitle": "Input",
@@ -93,16 +81,4 @@
             { "id": "72b6f4cf-f934-4648-b3a9-b842c3d9836e", "text": "15", "matchId": "ea6bdb4a-0e42-4631-a3d8-f15f7f753e34" }
         ]
     },
-    {
-        "id": "37a9e32c-6d97-4f5f-a5b7-93db0c1f9f2b",
-        "explanation": "The correct answer is 'void' because it specifies no return type.",
-        "codeBlockText": "public static **DROPDOWN** main(String[] args) {\n    System.out.println(\"Hello, World!\");\n}",
-        "questionType": "DROPDOWN",
-        "answerOptions": [
-            { "id": "4a6f7c9b-2df9-45b7-b0d3-7f3a1b987ec4", "text": "void", "isCorrect": true },
-            { "id": "d2f4b93a-967b-438e-8c7f-d927bf8432f8", "text": "int", "isCorrect": false },
-            { "id": "eaf7c8b3-bf9e-45d9-8397-9432f95d38e7", "text": "string", "isCorrect": false },
-            { "id": "3a7f92d4-8ec6-48f8-9f32-b3c78c2d59f4", "text": "decimal", "isCorrect": false }
-        ]
-    }
 ]

@@ -92,6 +92,7 @@ struct LeaderboardView: View {
             }
         }
         .applyHackleberryTheme()
+        .navigationBarBackButtonHidden(true) // Disable back navigation
     }
 
     func getStudentRank(for student: Student) -> Int {

@@ -27,7 +27,7 @@ struct ExerciseListView: View {
                     ScrollView {
                         VStack(spacing: 10) {
                             ForEach(exercises, id: \.id) { exercise in
-                                let viewModel = QuestionViewModel()
+                                let viewModel = QuestionViewModel(exerciseId: exercise.id)
                                 NavigationLink(destination: QuestionView(
                                     exerciseId: exercise.id,
                                     viewModel: viewModel

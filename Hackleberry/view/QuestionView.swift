@@ -23,18 +23,34 @@ struct QuestionView: View {
     let exerciseId: UUID
     @ObservedObject var viewModel: QuestionViewModel
     @State private var showingExplanation = false
+    @State private var backendResponse: StudentStatResponseDTO?
+    
+    init(exerciseId: UUID, viewModel: QuestionViewModel? = nil) {
+          self.exerciseId = exerciseId
+          self.viewModel = viewModel ?? QuestionViewModel(exerciseId: exerciseId)
+      }
     
     var body: some View {
         GeometryReader { geometry in
             VStack {
                 if viewModel.isLoading {
                     ProgressView("Loading Questions...")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity) // Center the loader
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if viewModel.quizCompleted {
-                    Text("You've completed all the questions! \nCorrect answers: \(viewModel.correctAnswers) / \(viewModel.totalQuestions)")
-                        .font(.headline)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity) // Center the completion text
+                    // In the pass/fail section:
+                    if viewModel.totalQuestions - viewModel.correctAnswers > 3 {
+                        // NavigationLink(destination: ExerciseViewFailed(backendResponse: response)) {
+                        NavigationLink(destination: ExerciseViewFailed(), isActive: .constant(true)) {
+                            EmptyView() // Trigger navigation automatically
+                        }
+                        .hidden() // Hide the invisible NavigationLink
+                    } else {
+                        // NavigationLink(destination: EndExerciseViewPass(backendResponse: response)) {
+                        NavigationLink(destination: EndExerciseViewPass(), isActive: .constant(true)) {
+                            EmptyView() // Trigger navigation automatically
+                        }
+                        .hidden() // Hide the invisible NavigationLink
+                    }
                 } else if let question = viewModel.currentQuestion {
                     VStack {
                         VStack(spacing: 20) {
@@ -44,7 +60,8 @@ struct QuestionView: View {
                                 maxValue: viewModel.totalQuestions,
                                 backgroundColor: Theme.white,
                                 progressColor: Theme.green,
-                                textColor: Theme.white
+                                textColor: Theme.white,
+                                animated: false
                             )
                             
                             QuestionComponent(
@@ -75,7 +92,7 @@ struct QuestionView: View {
                         Spacer() // Pushes the button to the bottom / what a tongue twister
                         
                         if viewModel.isAnswered {
-                            HStack(spacing: 16) { // Added spacing between the buttons
+                            HStack(spacing: 16) {
                                 // See Explanation Button
                                 Button(action: {
                                     showingExplanation.toggle() // Show ExplanationView
@@ -84,13 +101,13 @@ struct QuestionView: View {
                                         .font(.title3)
                                         .padding(.vertical, 10)
                                         .padding(.horizontal, 30)
-                                        .frame(minHeight: 80) // Same height for both buttons
+                                        .frame(minHeight: 80)
                                         .background(Color.gray)
                                         .cornerRadius(8)
                                 }
-                                .disabled(viewModel.selectedAnswerId == nil) // Disable when no answer is selected
+                                .disabled(viewModel.selectedAnswerId == nil)
                                 .disabled(viewModel.currentQuestion?.explanation == nil) //disabled if no explanation is provided, maybe in this case it needs a feedback to the user
-                                .frame(maxWidth: .infinity) // Make the button take up equal width
+                                .frame(maxWidth: .infinity)
                                 .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2) // Drop shadow
                                 
                                 // Next Question Button
@@ -101,7 +118,7 @@ struct QuestionView: View {
                                         .font(.title3)
                                         .padding(.vertical, 12)
                                         .padding(.horizontal, 44)
-                                        .frame(minHeight: 80) // Same height for both buttons
+                                        .frame(minHeight: 80)
                                         .background(Theme.green)
                                         .cornerRadius(8)
                                 }
@@ -110,7 +127,7 @@ struct QuestionView: View {
                                 
                             }
                             .padding(.bottom, 14)
-                            .padding(.horizontal, 16) // Horizontal padding for both buttons
+                            .padding(.horizontal, 16)
                         } else {
                             Button(action: {
                                 viewModel.validateAnswer()
@@ -132,22 +149,21 @@ struct QuestionView: View {
                     Text("No questions available.")
                         .foregroundColor(Theme.white)
                         .padding()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity) // Center the "no questions" message
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .background(Theme.gradientBackground.edgesIgnoringSafeArea(.all))
             .foregroundStyle(Theme.white)
             .sheet(isPresented: $showingExplanation) {
-                ExplanationView(question: viewModel.currentQuestion!,   viewModel: viewModel) // Pass the current question.explanation and the view model
+                ExplanationView(question: viewModel.currentQuestion!,   viewModel: viewModel)
             }
         }
         .onAppear {
             Task {
-                await viewModel.fetchQuestions(for: exerciseId)
+                await viewModel.fetchQuestions()
             }
         }
-        
         .navigationBarTitleDisplayMode(.inline)
     }
 }

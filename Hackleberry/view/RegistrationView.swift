@@ -121,6 +121,7 @@ struct RegistrationView: View {
                 .padding(.horizontal)
             }
             .applyHackleberryTheme()
+            .navigationBarBackButtonHidden(true) // Disable back navigation
         }
     }
 }

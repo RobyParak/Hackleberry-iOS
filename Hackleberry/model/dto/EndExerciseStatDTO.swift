@@ -6,7 +6,6 @@ import Foundation
 
 struct EndExerciseStatDTO: Codable {
     var exerciseId: UUID
-    var isExerciseCompleted: Bool
     var numberOfAnswersCorrect: Int
     var numberOfAnswersIncorrect: Int
 
@@ -17,7 +16,6 @@ struct EndExerciseStatDTO: Codable {
         numberOfAnswersIncorrect: Int = 0
     ) {
         self.exerciseId = exerciseId
-        self.isExerciseCompleted = isExerciseCompleted
         self.numberOfAnswersCorrect = numberOfAnswersCorrect
         self.numberOfAnswersIncorrect = numberOfAnswersIncorrect
     }

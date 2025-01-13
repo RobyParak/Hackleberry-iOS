@@ -11,6 +11,10 @@ class EnrolledClassViewModel: ObservableObject {
     
     func fetchCourses() {
         // Mock API fetching logic
-        
+        if let mockData = MockDataLoader.loadMockCourse() {
+            DispatchQueue.main.async {
+                self.courses = mockData
+            }
+        }
     }
 }

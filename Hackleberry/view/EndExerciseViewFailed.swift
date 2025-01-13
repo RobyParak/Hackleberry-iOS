@@ -5,6 +5,7 @@
 import SwiftUI
 
 struct ExerciseViewFailed: View {
+    //let response: StudentStatResponseDTO
     @EnvironmentObject var landingPageViewModel: LandingPageViewModel
 
     var body: some View {
@@ -67,6 +68,7 @@ struct ExerciseViewFailed: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .applyHackleberryTheme()
+            .navigationBarBackButtonHidden(true) // Disable back navigation
         }
     }
 }

@@ -135,6 +135,7 @@ struct LoginView: View {
             }
             .padding(30)
             .applyHackleberryTheme()
+            .navigationBarBackButtonHidden(true) // Disable back navigation
             .navigationDestination(for: String.self) { value in
                 if value == "LandingPage" {
                     LandingPageView()

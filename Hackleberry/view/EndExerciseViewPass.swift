@@ -6,9 +6,15 @@
 import SwiftUI
 
 struct EndExerciseViewPass: View {
-    @StateObject var viewModel: EndExerciseViewModel
+    //let response: StudentStatResponseDTO
     @EnvironmentObject var landingPageViewModel: LandingPageViewModel
-
+    
+    private let xpGained = 10
+    private let streakBonus = 1.5
+    private let currentXP = 15.0
+    private let maxXP = 40.0
+    private let currentLevel = 4
+    
     var body: some View {
         GeometryReader { geometry in
             VStack {
@@ -41,27 +47,28 @@ struct EndExerciseViewPass: View {
                 }
                 
                 VStack(spacing: geometry.size.height * 0.01) {
-                    Text("+\(viewModel.xpGained)XP")
+                    Text("+\(xpGained)XP")
                         .font(.title)
                         .foregroundColor(Theme.white)
                     
-                    Text("x \(viewModel.streakBonus, specifier: "%.1f") (Streak Bonus)")
+                    Text("x \(streakBonus, specifier: "%.1f") (Streak Bonus)")
                         .font(.title3)
                         .foregroundColor(Theme.white)
                 }
                 .padding(.top, geometry.size.height * 0.02)
                 
                 ProgressBar(
-                    progress: viewModel.currentXP / viewModel.maxXP,
-                    currentValue: Int(viewModel.currentXP),
-                    maxValue: Int(viewModel.maxXP),
+                    progress: currentXP / maxXP,
+                    currentValue: Int(currentXP),
+                    maxValue: Int(maxXP),
                     backgroundColor: Theme.darkerWhite,
                     progressColor: Theme.orange,
-                    textColor: Theme.white
+                    textColor: Theme.white,
+                    animated: true
                 )
                 .padding(.top, geometry.size.height * 0.01)
                 
-                Text("Level: \(viewModel.currentLevel)")
+                Text("Level: \(currentLevel)")
                     .font(.title2)
                     .foregroundColor(.white)
                     .padding(.top, geometry.size.height * 0.02)
@@ -96,9 +103,7 @@ struct EndExerciseViewPass: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .applyHackleberryTheme()
-        }
-        .onAppear {
-            viewModel.fetchData()
+            .navigationBarBackButtonHidden(true) // Disable back navigation
         }
     }
 }
@@ -106,7 +111,7 @@ struct EndExerciseViewPass: View {
 struct EndExerciseViewPass_Previews: PreviewProvider {
     static var previews: some View {
         let sessionManager = SessionManager.shared
-
+        
         let mockLandingPageViewModel = LandingPageViewModel(sessionManager: sessionManager)
         mockLandingPageViewModel.student = Student(
             id: UUID(),
@@ -116,18 +121,11 @@ struct EndExerciseViewPass_Previews: PreviewProvider {
             groupIds: []
         ) // Mock student data
         mockLandingPageViewModel.isPartOfGroup = true // Mock group status
-
-        let mockEndExerciseViewModel = EndExerciseViewModel()
-        mockEndExerciseViewModel.xpGained = 10
-        mockEndExerciseViewModel.streakBonus = 1.5
-        mockEndExerciseViewModel.currentXP = 15
-        mockEndExerciseViewModel.maxXP = 40
-        mockEndExerciseViewModel.currentLevel = 4
-
+        
         return NavigationView {
-            EndExerciseViewPass(viewModel: mockEndExerciseViewModel)
+            EndExerciseViewPass()
                 .environmentObject(mockLandingPageViewModel)
-                .environmentObject(sessionManager) 
+                .environmentObject(sessionManager)
         }
     }
 }

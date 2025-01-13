@@ -6,6 +6,7 @@
 import SwiftUI
 
 struct CourseView: View {
+    let courseId : UUID
     @State private var course: Course?
     @State private var modules: [Module] = []
     @State private var selectedModuleId: UUID?
@@ -106,18 +107,21 @@ struct CourseView: View {
 
             Spacer()
         }
+        .applyHackleberryTheme()
         .onAppear {
             loadCourseAndModules()
         }
     }
 
     private func loadCourseAndModules() {
-        if let loadedCourse = MockDataLoader.loadCourse() {
-            self.course = loadedCourse
-            self.modules = loadedCourse.moduleIds.compactMap { id in
-                MockDataLoader.loadModule(byId: id.uuidString)
+        if let loadedCourses = MockDataLoader.loadMockCourse() {
+            if let selectedCourse = loadedCourses.first(where: { $0.id == courseId }) {
+                self.course = selectedCourse
+                self.modules = selectedCourse.moduleIds.compactMap { id in
+                    MockDataLoader.loadModule(byId: id.uuidString)
+                }
+                .sorted { $0.order < $1.order } // Sorting them
             }
-            .sorted { $0.order < $1.order } // Sorting them
         }
     }
 
@@ -132,11 +136,5 @@ struct CourseView: View {
             return []
         }
         return exercises
-    }
-}
-
-struct CourseView_Previews: PreviewProvider {
-    static var previews: some View {
-        CourseView()
     }
 }
