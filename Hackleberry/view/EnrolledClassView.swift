@@ -7,12 +7,12 @@ import SwiftUI
 struct EnrolledClassView: View {
     @ObservedObject var viewModel: EnrolledClassViewModel
     let student: Student
-
+    
     var body: some View {
         VStack(spacing: 16) {
             // Mascot with speech bubble
             VStack(spacing: 8) {
-                Image("mascot-placeholder") // Replace with actual mascot image
+                Image("mascot")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 100, height: 100)
@@ -36,37 +36,38 @@ struct EnrolledClassView: View {
             
             ScrollView {
                 VStack(spacing: 8) {
-             //   ForEach(viewModel.courses) { course in
-                        Button(action: {
-                            // Handle course button tap
-                        }) {
+                    ForEach(viewModel.courses) { course in
+                        NavigationLink(destination: CourseView(courseId: course.id)) {
                             HStack {
-                                Text("course.name")
-                                    .font(.body)
-                                    .bold()
-                                    .foregroundColor(.white)
-                                Spacer()
-                                ZStack(alignment: .leading) {
-                                    Rectangle()
-                                        .fill(Color.gray.opacity(0.3))
-                                        .frame(height: 8)
-                                    Rectangle()
-                                        .fill(Color.orange)
+                                HStack {
+                                    Text("course.name")
+                                        .font(.body)
+                                        .bold()
+                                        .foregroundColor(.white)
+                                    Spacer()
+                                    ZStack(alignment: .leading) {
+                                        Rectangle()
+                                            .fill(Color.gray.opacity(0.3))
+                                            .frame(height: 8)
+                                       //TODO add progression bar here once API gives us the data
+                                    }
+                                    .frame(width: 200)
                                 }
-                                .frame(width: 200)
+                                .padding()
+                                .background(Color.blue)
+                                .cornerRadius(8)
+                                // }
                             }
-                            .padding()
-                            .background(Color.blue)
-                            .cornerRadius(8)
-                       // }
+                        }
+                        .padding(.horizontal, 16)
                     }
                 }
-                .padding(.horizontal, 16)
             }
-        }
-        .padding()
-        .onAppear {
-            viewModel.fetchCourses()
+            .padding()
+            .onAppear {
+                viewModel.fetchCourses()
+            }
         }
     }
 }
+    

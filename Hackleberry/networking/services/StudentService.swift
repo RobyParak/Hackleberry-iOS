@@ -61,19 +61,17 @@ class StudentService: StudentServiceApi {
             return
         }
 
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-
-        // Add JWT token from SessionManager
-        if let token = SessionManager.shared.jwtToken {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        } else {
+        // Ensure JWT token is available
+        guard let token = SessionManager.shared.jwtToken else {
             completion(.failure(NetworkError.unauthorized))
             return
         }
 
-        // Create the request body
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
+
         let body = ["joinCode": joinCode]
         do {
             let jsonData = try JSONSerialization.data(withJSONObject: body, options: [])
@@ -83,7 +81,6 @@ class StudentService: StudentServiceApi {
             return
         }
 
-        // Perform the network request
         networkClient.performRequest(request: request) { (result: Result<Data, Error>) in
             switch result {
             case .success:
@@ -93,5 +90,4 @@ class StudentService: StudentServiceApi {
             }
         }
     }
-
 }

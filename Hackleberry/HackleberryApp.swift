@@ -25,7 +25,9 @@ struct RootView: View {
                 LandingPageView()
                     .environmentObject(LandingPageViewModel(sessionManager: sessionManager))
             } else {
-                LoginView()
+                NavigationView {
+                    LoginView()
+                }
             }
         }
     }

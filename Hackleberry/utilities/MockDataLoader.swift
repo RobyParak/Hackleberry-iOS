@@ -6,19 +6,18 @@
 import Foundation
 
 class MockDataLoader {
-    static func loadCourse() -> Course? {
-        guard let dto: CourseResponseDTO = loadJson(filename: "MockCourse", type: CourseResponseDTO.self) else {
-            return nil
-        }
-        let course = Course.mapCourse(from: dto)
-        return course
-    }
+    static func loadMockCourse() -> [Course]? {
+           guard let dtos: [CourseResponseDTO] = loadJson(filename: "MockCourse", type: [CourseResponseDTO].self) else {
+               return nil
+           }
+           return dtos.map { Course.mapCourse(from: $0) }
+       }
 
     static func loadModule(byId id: String) -> Module? {
         guard let modules: [Module] = loadJson(filename: "MockModules", type: [Module].self) else {
             return nil
         }
-        return modules.first { $0.id.uuidString == id }
+        return modules.first { $0.id == UUID(uuidString: id) }
     }
     
     static func loadTopics(forModuleId moduleId: String) -> [Topic]? {

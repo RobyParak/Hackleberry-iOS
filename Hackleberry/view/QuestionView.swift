@@ -23,6 +23,12 @@ struct QuestionView: View {
     let exerciseId: UUID
     @ObservedObject var viewModel: QuestionViewModel
     @State private var showingExplanation = false
+    @State private var backendResponse: StudentStatResponseDTO?
+    
+    init(exerciseId: UUID, viewModel: QuestionViewModel? = nil) {
+          self.exerciseId = exerciseId
+          self.viewModel = viewModel ?? QuestionViewModel(exerciseId: exerciseId)
+      }
     
     var body: some View {
         GeometryReader { geometry in
@@ -31,10 +37,20 @@ struct QuestionView: View {
                     ProgressView("Loading Questions...")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if viewModel.quizCompleted {
-                    Text("You've completed all the questions! \nCorrect answers: \(viewModel.correctAnswers) / \(viewModel.totalQuestions)")
-                        .font(.headline)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // In the pass/fail section:
+                    if viewModel.totalQuestions - viewModel.correctAnswers > 3 {
+                        // NavigationLink(destination: ExerciseViewFailed(backendResponse: response)) {
+                        NavigationLink(destination: ExerciseViewFailed(), isActive: .constant(true)) {
+                            EmptyView() // Trigger navigation automatically
+                        }
+                        .hidden() // Hide the invisible NavigationLink
+                    } else {
+                        // NavigationLink(destination: EndExerciseViewPass(backendResponse: response)) {
+                        NavigationLink(destination: EndExerciseViewPass(), isActive: .constant(true)) {
+                            EmptyView() // Trigger navigation automatically
+                        }
+                        .hidden() // Hide the invisible NavigationLink
+                    }
                 } else if let question = viewModel.currentQuestion {
                     VStack {
                         VStack(spacing: 20) {
@@ -139,15 +155,14 @@ struct QuestionView: View {
             .background(Theme.gradientBackground.edgesIgnoringSafeArea(.all))
             .foregroundStyle(Theme.white)
             .sheet(isPresented: $showingExplanation) {
-                ExplanationView(question: viewModel.currentQuestion!,   viewModel: viewModel) 
+                ExplanationView(question: viewModel.currentQuestion!,   viewModel: viewModel)
             }
         }
         .onAppear {
             Task {
-                await viewModel.fetchQuestions(for: exerciseId)
+                await viewModel.fetchQuestions()
             }
         }
-        
         .navigationBarTitleDisplayMode(.inline)
     }
 }

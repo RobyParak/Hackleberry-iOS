@@ -19,9 +19,16 @@ class QuestionViewModel: ObservableObject {
     @Published var correctAnswers = 0
     @Published var selectedLeftId: String? = nil
     @Published var selectedRightId: String? = nil
-
+    
     private var allQuestions: [Question] = []
-
+    private let endExerciseService = EndExerciseService()
+    private var endExerciseStat: EndExerciseStatDTO?
+    private let exerciseId: UUID
+    
+    init(exerciseId: UUID) {
+        self.exerciseId = exerciseId
+    }
+    
     var isAnswerReady: Bool {
         guard let currentQuestion = currentQuestion else { return false }
         switch currentQuestion {
@@ -33,10 +40,11 @@ class QuestionViewModel: ObservableObject {
             return false
         }
     }
-
-    func fetchQuestions(for exerciseId: UUID) {
+    
+    func fetchQuestions() async {
         isLoading = true
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) {
+            //use the exericise ID once connected to the API
             if let mockData = MockDataLoader.loadMockQuestions() {
                 DispatchQueue.main.async {
                     self.allQuestions = mockData
@@ -55,22 +63,22 @@ class QuestionViewModel: ObservableObject {
             }
         }
     }
-
+    
     func selectAnswer(_ option: Option) {
         selectedAnswerId = option.id
         isAnswered = false
         validationMessage = nil
     }
-
+    
     func validateAnswer(isMatchingQuestion: Bool = false) {
         validationMessage = nil
         isAnswered = false
-
+        
         guard let currentQuestion = currentQuestion else {
             validationMessage = "Please select an answer."
             return
         }
-
+        
         let isCorrect: Bool = {
             if isMatchingQuestion {
                 guard case let .matchingQuestion(_, _, _, _, leftColumn, rightColumn, _) = currentQuestion,
@@ -82,19 +90,19 @@ class QuestionViewModel: ObservableObject {
                 return currentQuestion.options?.first(where: { $0.id == selectedAnswerId })?.isCorrect ?? false
             }
         }()
-
+        
         handleValidationResult(isCorrect: isCorrect)
     }
-
+    
     func updateMatchingSelection(leftId: String, rightId: String) {
         if !leftId.isEmpty { selectedLeftId = leftId }
         if !rightId.isEmpty { selectedRightId = rightId }
-
+        
         if let leftId = selectedLeftId, let rightId = selectedRightId {
             connections[leftId] = rightId
             selectedLeftId = nil
             selectedRightId = nil
-
+            
             if let currentQuestion = currentQuestion,
                case let .matchingQuestion(_, _, _, _, leftColumn, _, _) = currentQuestion,
                connections.count == leftColumn.count {
@@ -102,29 +110,52 @@ class QuestionViewModel: ObservableObject {
             }
         }
     }
-
+    
     private func handleValidationResult(isCorrect: Bool) {
         self.isAnswered = true
         self.isCorrect = isCorrect
         self.validationMessage = isCorrect ? "Correct!" : "Not quite"
         updateCorrectAnswerCount(isCorrect: isCorrect)
     }
-
+    
     func nextQuestion() {
-        guard currentQuestionIndex + 1 < allQuestions.count else {
-            quizCompleted = true
+        guard !isLastQuestion else {
+            completeQuiz()
             return
         }
+        moveToNextQuestion()
+    }
+    
+    private func moveToNextQuestion() {
         currentQuestionIndex += 1
         loadCurrentQuestion()
     }
-
+    
+    private func completeQuiz() {
+        quizCompleted = true
+        // commented out because BE is not deployed
+        //   createEndExerciseStat()
+        //   sendEndExerciseStat { _ in }
+    }
+    
+    private func createEndExerciseStat() {
+        let numberOfAnswersIncorrect = totalQuestions - correctAnswers
+        let isExerciseCompleted = isLastQuestion // Completed if all questions are answered
+        
+        endExerciseStat = EndExerciseStatDTO(
+            exerciseId: exerciseId,
+            isExerciseCompleted: isExerciseCompleted,
+            numberOfAnswersCorrect: correctAnswers,
+            numberOfAnswersIncorrect: numberOfAnswersIncorrect
+        )
+    }
+    
     private func loadCurrentQuestion() {
         guard currentQuestionIndex < allQuestions.count else { return }
         currentQuestion = allQuestions[currentQuestionIndex]
         resetState()
     }
-
+    
     private func resetState() {
         selectedAnswerId = nil
         isAnswered = false
@@ -134,17 +165,30 @@ class QuestionViewModel: ObservableObject {
         selectedLeftId = nil
         selectedRightId = nil
     }
-
+    
     private func attemptConnection(leftId: String, rightId: String) {
         connections[leftId] = rightId
         selectedLeftId = nil
         selectedRightId = nil
         validateAnswer()
     }
-
+    
     private func updateCorrectAnswerCount(isCorrect: Bool) {
         if isCorrect {
             correctAnswers += 1
+        }
+    }
+    
+    private var isLastQuestion: Bool {
+        currentQuestionIndex + 1 >= allQuestions.count
+    }
+    
+    private func sendEndExerciseStat(completion: @escaping (StudentStatResponseDTO?) -> Void) {
+        guard let stat = endExerciseStat else { return }
+        endExerciseService.submitEndExerciseStat(stat) { response in
+            DispatchQueue.main.async {
+                completion(response)
+            }
         }
     }
 }
