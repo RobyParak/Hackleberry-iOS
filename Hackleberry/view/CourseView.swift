@@ -100,17 +100,19 @@ struct CourseView: View {
                     }
                     .transition(.slide)
                     .padding(.horizontal)
+                    .frame(maxWidth: .infinity)
                 }
             } else {
                 ProgressView("Loading Modules...")
+                    .frame(maxWidth: .infinity)
             }
-
             Spacer()
         }
         .applyHackleberryTheme()
         .onAppear {
             loadCourseAndModules()
         }
+        .frame(maxWidth: .infinity)
     }
 
     private func loadCourseAndModules() {
