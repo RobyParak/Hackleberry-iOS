@@ -22,18 +22,11 @@ struct EnrolledClassView: View {
             }
             .padding(.top, 16)
             
-            // Streak section
-            VStack(spacing: 8) {
-                Text("Your current streak: 3")
-                    .font(.subheadline)
-                HStack(spacing: 8) {
-                    ForEach(["M", "T", "W", "T", "F", "S", "S"], id: \.self) { day in
-                        Circle()
-                            .fill(day == "M" || day == "T" || day == "W" ? Color.purple : Color.gray)
-                            .frame(width: 20, height: 20)
-                    }
-                }
-            }
+            StreakComponent(
+                streakNumber: 3,
+                streakFreezeAvailable: true,
+                lastStreakDay: "2025-01-11"
+            )
             
             // Course progress section
             Text("Your current courses")
@@ -77,5 +70,3 @@ struct EnrolledClassView: View {
         }
     }
 }
-
-
