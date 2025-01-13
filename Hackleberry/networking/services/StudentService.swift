@@ -19,7 +19,6 @@ class StudentService: StudentServiceApi {
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
-        print("Fetching from URL: \(url)")
         networkClient.performRequest(request: request, completion: completion)
     }
 
