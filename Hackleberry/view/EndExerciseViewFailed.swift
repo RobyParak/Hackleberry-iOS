@@ -68,6 +68,7 @@ struct ExerciseViewFailed: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .applyHackleberryTheme()
+            .navigationBarBackButtonHidden(true) // Disable back navigation
         }
     }
 }

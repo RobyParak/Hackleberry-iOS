@@ -50,6 +50,7 @@ struct EmptyHomepageView: View {
             }
             .frame(maxHeight: .infinity, alignment: .top)
         }
+        .navigationBarBackButtonHidden(true) // Disable back navigation
         .overlay(
             JoinClassOverlay(isPresented: $isJoinClassOverlayPresented)
         )

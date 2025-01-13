@@ -13,7 +13,9 @@ struct ProgressBar: View {
     let backgroundColor: Color
     let progressColor: Color
     let textColor: Color
-
+    
+    @State private var animatedProgress: CGFloat = 0 // animation
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -21,7 +23,7 @@ struct ProgressBar: View {
                     RoundedRectangle(cornerRadius: 10)
                         .frame(height: 12)
                         .foregroundColor(backgroundColor)
-
+                    
                     RoundedRectangle(cornerRadius: 10)
                         .frame(width: CGFloat(progress) * (UIScreen.main.bounds.width * 0.85), height: 12)
                         .foregroundColor(progressColor)
@@ -32,6 +34,13 @@ struct ProgressBar: View {
                     .foregroundColor(textColor)
             }
             .padding(.horizontal, 40)
+            .frame(maxWidth: .infinity)
+        }
+        .onAppear {
+            // Animate progress on view appearance
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { // Small delay to trigger animation
+                animatedProgress = CGFloat(progress)
+            }
         }
     }
 }

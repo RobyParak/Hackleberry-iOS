@@ -106,6 +106,7 @@ struct ForgotPasswordView: View {
             }
             .padding()
             .applyHackleberryTheme()
+            .navigationBarBackButtonHidden(true) // Disable back navigation
             .overlay(
                 showOverlay ? SendForgotPasswordConfirmationOverlay(email: viewModel.email, showOverlay: $showOverlay) : nil
             )
