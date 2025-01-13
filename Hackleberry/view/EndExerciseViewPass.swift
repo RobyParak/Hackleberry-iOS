@@ -63,7 +63,8 @@ struct EndExerciseViewPass: View {
                     maxValue: Int(maxXP),
                     backgroundColor: Theme.darkerWhite,
                     progressColor: Theme.orange,
-                    textColor: Theme.white
+                    textColor: Theme.white,
+                    animated: true
                 )
                 .padding(.top, geometry.size.height * 0.01)
                 

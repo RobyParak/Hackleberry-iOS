@@ -60,7 +60,8 @@ struct QuestionView: View {
                                 maxValue: viewModel.totalQuestions,
                                 backgroundColor: Theme.white,
                                 progressColor: Theme.green,
-                                textColor: Theme.white
+                                textColor: Theme.white,
+                                animated: false
                             )
                             
                             QuestionComponent(

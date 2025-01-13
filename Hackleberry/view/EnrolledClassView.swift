@@ -58,7 +58,8 @@ struct EnrolledClassView: View {
                                 maxValue: 100, // Mocked maximum value
                                 backgroundColor: Theme.darkerWhite,
                                 progressColor: Theme.orange,
-                                textColor: Theme.white
+                                textColor: Theme.white,
+                                animated: true
                             )
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
