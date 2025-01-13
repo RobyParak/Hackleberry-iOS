@@ -35,10 +35,9 @@ struct StreakComponent: View {
             VStack(alignment: .leading, spacing: 20) {
                 // Current Streak
                 Text("Your current streak: \(streakNumber)")
-                    .font(.headline)
+                    .font(.title2)
                     .foregroundColor(Theme.white)
 
-                // Streak Days and Freeze Section
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 10) {
                         ForEach(0..<7, id: \.self) { index in
@@ -53,7 +52,6 @@ struct StreakComponent: View {
                         }
                     }
 
-                    // Freeze Available Section
                     if streakFreezeAvailable {
                         HStack(spacing: 5) {
                             Image("streak_freeze")
