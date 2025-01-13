@@ -16,6 +16,7 @@ final class RegistrationViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var registrationSuccess: Bool = false
     
+    private let profanityChecker = ProfanityChecker()
     private let authService: AuthService
     
     init(authService: AuthService = AuthService()) {
@@ -44,30 +45,65 @@ final class RegistrationViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         
-        let dto = RegisterStudentDTO(
-            email: email,
-            password: password,
-            confirmPassword: confirmPassword,
-            firstName: firstName,
-            lastName: lastName,
-            studentNumber: studentNumber,
-            nickName: nickName.isEmpty ? firstName : nickName
-        )
+        let nicknameToCheck = nickName.isEmpty ? firstName : nickName
         
-        authService.register(dto: dto) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
-                switch result {
-                case .success:
-                    self?.registrationSuccess = true
-                case .failure(let error):
-                    if let networkError = error as? NetworkError {
-                        self?.errorMessage = networkError.localizedDescription
-                    } else {
-                        self?.errorMessage = error.localizedDescription
+        validateNicknameAndProceed(nickname: nicknameToCheck) { [weak self] isValid in
+            guard isValid else { return }
+            
+            let dto = RegisterStudentDTO(
+                email: self?.email ?? "",
+                password: self?.password ?? "",
+                confirmPassword: self?.confirmPassword ?? "",
+                firstName: self?.firstName ?? "",
+                lastName: self?.lastName ?? "",
+                studentNumber: self?.studentNumber ?? "",
+                nickName: nicknameToCheck
+            )
+            
+            self?.authService.register(dto: dto) { [weak self] result in
+                DispatchQueue.main.async {
+                    self?.isLoading = false
+                    switch result {
+                    case .success:
+                        self?.registrationSuccess = true
+                    case .failure(let error):
+                        if let networkError = error as? NetworkError {
+                            self?.errorMessage = networkError.localizedDescription
+                        } else {
+                            self?.errorMessage = error.localizedDescription
+                        }
                     }
                 }
             }
+        }
+    }
+    
+    private func validateNicknameAndProceed(nickname: String, completion: @escaping (Bool) -> Void) {
+        checkProfanities(nickname) { [weak self] containsProfanity, errorMessage in
+            DispatchQueue.main.async {
+                if let errorMessage = errorMessage {
+                    self?.isLoading = false
+                    self?.errorMessage = errorMessage
+                    completion(false)
+                } else if containsProfanity {
+                    self?.isLoading = false
+                    self?.errorMessage = "The nickname contains inappropriate content."
+                    completion(false)
+                } else {
+                    completion(true)
+                }
+            }
+        }
+    }
+    
+    private func checkProfanities(_ nickname: String, completion: @escaping (Bool, String?) -> Void) {
+        profanityChecker.containsProfanity(nickname) { containsProfanity, error in
+            if let error = error {
+                completion(false, "Profanity check failed: \(error.localizedDescription)")
+                return
+            }
+            
+            completion(containsProfanity ?? false, nil)
         }
     }
 }
