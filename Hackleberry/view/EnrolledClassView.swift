@@ -40,8 +40,7 @@ struct EnrolledClassView: View {
                 .bold()
                 .padding(.top, 16)
             
-            
-            VStack(spacing: 16) {
+            VStack {
                 ForEach(viewModel.courses) { course in
                     NavigationLink(destination: CourseView(courseId: course.id)) {
                         VStack {
@@ -61,7 +60,7 @@ struct EnrolledClassView: View {
                                 textColor: Theme.white,
                                 animated: true
                             )
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(width: UIScreen.main.bounds.width * 0.5) 
                         }
                         .padding()
                         .frame(width: UIScreen.main.bounds.width * 0.75) // Fixed width (75% of screen)
