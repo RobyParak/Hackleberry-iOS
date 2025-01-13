@@ -29,7 +29,6 @@ class LandingPageViewModel: ObservableObject {
                 case .success(let fetchedStudent):
                     self?.student = fetchedStudent
                     self?.isPartOfGroup = !(fetchedStudent.groupIds?.isEmpty ?? true)
-                    print("Student fetched: \(fetchedStudent)")
                 case .failure(let error):
                     self?.student = nil
                     self?.isPartOfGroup = nil
