@@ -56,7 +56,6 @@ class AuthService: AuthServiceAPI {
 
         do {
             let jsonData = try JSONEncoder().encode(dto)
-            print("Encoded JSON: \(String(data: jsonData, encoding: .utf8) ?? "Invalid JSON")")
             request.httpBody = jsonData
         } catch {
             print("Encoding Error: \(error.localizedDescription)")
