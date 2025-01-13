@@ -5,6 +5,7 @@
 import SwiftUI
 
 struct ExerciseViewFailed: View {
+    //let response: StudentStatResponseDTO
     @EnvironmentObject var landingPageViewModel: LandingPageViewModel
 
     var body: some View {
