@@ -9,6 +9,6 @@ struct EndExerciseResponseDTO: Codable {
     let xpGained: Int
     let level: Int
     let xpToNextLevel: Int
-    let streakMultiplier: Int
+    let streakMultiplier: Double
     let Achievement: AchievementDTO?
 }
