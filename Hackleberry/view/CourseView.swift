@@ -106,6 +106,7 @@ struct CourseView: View {
 
             Spacer()
         }
+        .applyHackleberryTheme()
         .onAppear {
             loadCourseAndModules()
         }
