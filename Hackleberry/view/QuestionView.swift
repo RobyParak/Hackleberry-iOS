@@ -81,12 +81,12 @@ struct QuestionView: View {
                                 validationMessage: viewModel.validationMessage,
                                 isCorrect: viewModel.isCorrect
                             )
-                            
+                            .frame(maxWidth: .infinity) // Stretch to the full width of the screen
+
                             if viewModel.isAnswered {
                                 Text(viewModel.validationMessage ?? "")
                                     .font(.title)
                                     .foregroundColor(viewModel.isCorrect ? Theme.green : .red)
-                                    .padding()
                             }
                         }
                         Spacer() // Pushes the button to the bottom / what a tongue twister
@@ -124,7 +124,6 @@ struct QuestionView: View {
                                 }
                                 .frame(maxWidth: .infinity) // Make the button take up equal width
                                 .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2) // Drop shadow
-                                
                             }
                             .padding(.bottom, 14)
                             .padding(.horizontal, 16)
@@ -141,7 +140,7 @@ struct QuestionView: View {
                                     .cornerRadius(8)
                             }
                             .disabled(!viewModel.isAnswerReady)
-                            .padding()
+                            .padding(.bottom)
                             .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2) // Drop shadow
                         }
                     }
