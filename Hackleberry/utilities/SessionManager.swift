@@ -2,7 +2,9 @@
 //  SessionManager.swift
 //  Hackleberry
 //
+
 import Foundation
+import Security
 
 class SessionManager: ObservableObject {
     @Published var jwtToken: String?
@@ -10,7 +12,16 @@ class SessionManager: ObservableObject {
 
     static let shared = SessionManager() // Singleton
 
-    private init() {}
+    private let service = "com.hackleberry.service"
+    private let account = "userAccount"
+
+    private init() {
+        // Attempt to load the stored JWT from Keychain
+        if let storedToken = retrieveTokenFromKeychain() {
+            self.jwtToken = storedToken
+            self.isLoggedIn = true
+        }
+    }
 
     func logIn(jwtToken: String) {
         self.jwtToken = jwtToken
@@ -25,17 +36,51 @@ class SessionManager: ObservableObject {
     }
 
     private func saveTokenToKeychain(jwtToken: String) {
-        // Save JWT token to secure storage
+        let data = jwtToken.data(using: .utf8)!
+        let query = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: service,
+            kSecAttrAccount: account,
+            kSecValueData: data,
+            kSecAttrAccessible: kSecAttrAccessibleWhenUnlocked
+        ] as CFDictionary
+
+        SecItemDelete(query) // Remove existing item if any
+        SecItemAdd(query, nil)
+    }
+
+    private func retrieveTokenFromKeychain() -> String? {
+        let query = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: service,
+            kSecAttrAccount: account,
+            kSecReturnData: true,
+            kSecMatchLimit: kSecMatchLimitOne
+        ] as CFDictionary
+
+        var dataTypeRef: AnyObject?
+        let status = SecItemCopyMatching(query, &dataTypeRef)
+
+        if status == errSecSuccess, let data = dataTypeRef as? Data {
+            return String(data: data, encoding: .utf8)
+        }
+        return nil
     }
 
     private func clearKeychain() {
-        // Clear stored JWT token from secure storage
+        let query = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: service,
+            kSecAttrAccount: account
+        ] as CFDictionary
+
+        SecItemDelete(query)
     }
 
     func decodeJWT() -> [String: Any]? {
         guard let jwtToken = jwtToken else { return nil }
         let segments = jwtToken.split(separator: ".")
-        guard segments.count == 3 else { return nil } 
+        guard segments.count == 3 else { return nil }
         var payloadSegment = String(segments[1])
 
         payloadSegment = payloadSegment

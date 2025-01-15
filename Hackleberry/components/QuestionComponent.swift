@@ -30,8 +30,7 @@ struct QuestionComponent: View {
                     onAnswerSelected: { option in
                         onAnswerSelected(option) // Callback to parent
                     },
-                    selectedOptionId: selectedAnswerId,
-                    isCorrect: isCorrect
+                    selectedOptionId: selectedAnswerId
                 )
             case .dragAndDropQuestion:
                 DragAndDropQuestion(

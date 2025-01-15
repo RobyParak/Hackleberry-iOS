@@ -47,7 +47,7 @@ enum Question: Decodable, Identifiable {
             return id
         case .dragAndDropQuestion(let id, _, _, _, _, _):
             return id
-        case .matchingQuestion(let id, _, _, _, _, _, _):
+        case .matchingQuestion(let id, _, _, _, _, _):
             return id
         }
     }
@@ -88,8 +88,7 @@ enum Question: Decodable, Identifiable {
         explanation: String?,
         leftColumnTitle: String,
         rightColumnTitle: String,
-        leftColumn: [MatchingLeftColumnQuestion],
-        rightColumn: [MatchingRightColumnAnswer],
+        answerOptions: [MatchingOption],
         type: QuestionTypeEnums
     )
     
@@ -124,40 +123,40 @@ enum Question: Decodable, Identifiable {
        }
     
     var type: QuestionTypeEnums {
-            switch self {
-            case .multipleChoiceQuestion(_, _, _, _, _, let type):
-                return type
-            case .trueFalseQuestion(_, _, _, _, _, let type):
-                return type
-            case .dropdownQuestion(_, _, _, _, let type):
-                return type
-            case .dragAndDropQuestion(_, _, _, _, _, let type):
-                return type
-            case .matchingQuestion(_, _, _, _, _, _, let type):
-                return type
-            }
-        }
-    
-    var explanation : String? {
         switch self {
-        case .multipleChoiceQuestion(id: _, explanation: let explanation, codeBlockText: _, questionText: _, answers: _, type: _):
+        case .multipleChoiceQuestion(_, _, _, _, _, let type):
+            return type
+        case .trueFalseQuestion(_, _, _, _, _, let type):
+            return type
+        case .dropdownQuestion(_, _, _, _, let type):
+            return type
+        case .dragAndDropQuestion(_, _, _, _, _, let type):
+            return type
+        case .matchingQuestion(_, _, _, _, _, let type):
+            return type
+        }
+    }
+
+    var explanation: String? {
+        switch self {
+        case .multipleChoiceQuestion(_, let explanation, _, _, _, _):
             return explanation
-        case .trueFalseQuestion(id: _, questionText: _, codeBlockText: _, explanation: let explanation, answers: _, type: _):
+        case .trueFalseQuestion(_, _, _, let explanation, _, _):
             return explanation
-        case .dropdownQuestion(id: _, explanation: let explanation, codeBlockText: _, options: _, type: _):
+        case .dropdownQuestion(_, let explanation, _, _, _):
             return explanation
-        case .dragAndDropQuestion(id: _, explanation: let explanation, codeBlockText: _, questionText: _, answers: _, type: _):
+        case .dragAndDropQuestion(_, let explanation, _, _, _, _):
             return explanation
-        case .matchingQuestion(id: _, explanation: let explanation, leftColumnTitle: _, rightColumnTitle: _, leftColumn: _, rightColumn: _, type: _):
+        case .matchingQuestion(_, let explanation, _, _, _, _):
             return explanation
         }
     }
 
     init(from decoder: Decoder) throws {
-        do {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            let type = try container.decode(QuestionTypeEnums.self, forKey: .type)
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let type = try container.decode(QuestionTypeEnums.self, forKey: .type)
 
+        do {
             switch type {
             case .trueFalse:
                 self = .trueFalseQuestion(
@@ -173,7 +172,7 @@ enum Question: Decodable, Identifiable {
                     id: try container.decode(String.self, forKey: .id),
                     explanation: try container.decodeIfPresent(String.self, forKey: .explanation),
                     codeBlockText: try container.decodeIfPresent(String.self, forKey: .codeBlockText),
-                    questionText: try container.decode(String.self, forKey: .questionText),
+                    questionText: try container.decodeIfPresent(String.self, forKey: .questionText) ?? "", // Fallback to empty string
                     answers: try container.decode([Option].self, forKey: .answerOptions),
                     type: type
                 )
@@ -182,7 +181,7 @@ enum Question: Decodable, Identifiable {
                     id: try container.decode(String.self, forKey: .id),
                     explanation: try container.decodeIfPresent(String.self, forKey: .explanation),
                     codeBlockText: try container.decodeIfPresent(String.self, forKey: .codeBlockText),
-                    questionText: try container.decode(String.self, forKey: .questionText),
+                    questionText: try container.decodeIfPresent(String.self, forKey: .questionText) ?? "",
                     answers: try container.decode([Option].self, forKey: .answerOptions),
                     type: type
                 )
@@ -190,7 +189,7 @@ enum Question: Decodable, Identifiable {
                 self = .dropdownQuestion(
                     id: try container.decode(String.self, forKey: .id),
                     explanation: try container.decodeIfPresent(String.self, forKey: .explanation),
-                    codeBlockText: try container.decode(String.self, forKey: .codeBlockText),
+                    codeBlockText: try container.decodeIfPresent(String.self, forKey: .codeBlockText) ?? "", // Fallback to empty string
                     options: try container.decode([Option].self, forKey: .answerOptions),
                     type: type
                 )
@@ -198,10 +197,9 @@ enum Question: Decodable, Identifiable {
                 self = .matchingQuestion(
                     id: try container.decode(String.self, forKey: .id),
                     explanation: try container.decodeIfPresent(String.self, forKey: .explanation),
-                    leftColumnTitle: try container.decode(String.self, forKey: .leftColumnTitle),
-                    rightColumnTitle: try container.decode(String.self, forKey: .rightColumnTitle),
-                    leftColumn: try container.decode([MatchingLeftColumnQuestion].self, forKey: .leftColumn),
-                    rightColumn: try container.decode([MatchingRightColumnAnswer].self, forKey: .rightColumn),
+                    leftColumnTitle: try container.decodeIfPresent(String.self, forKey: .leftColumnTitle) ?? "",
+                    rightColumnTitle: try container.decodeIfPresent(String.self, forKey: .rightColumnTitle) ?? "",
+                    answerOptions: try container.decode([MatchingOption].self, forKey: .answerOptions),
                     type: type
                 )
             }
@@ -226,15 +224,11 @@ enum Question: Decodable, Identifiable {
 
 }
 
-struct MatchingLeftColumnQuestion: Decodable, Identifiable {
+struct MatchingOption: Decodable, Identifiable {
     let id: String
     let text: String
-}
-
-struct MatchingRightColumnAnswer: Decodable, Identifiable {
-    let id: String
-    let text: String
-    let matchId: String
+    let side: String // "LeftColumn" or "RightColumn"
+    let anotherSideMatchingAnswerId: String
 }
 
 struct DropdownApiResponse {
@@ -272,6 +266,24 @@ extension Question {
             return options
         case .dragAndDropQuestion(_, _, _, _, let answers, _):
             return answers
+        default:
+            return nil
+        }
+    }
+
+    var leftColumn: [MatchingOption]? {
+        switch self {
+        case .matchingQuestion(_, _, _, _, let answerOptions, _):
+            return answerOptions.filter { $0.side == "LeftColumn" }
+        default:
+            return nil
+        }
+    }
+
+    var rightColumn: [MatchingOption]? {
+        switch self {
+        case .matchingQuestion(_, _, _, _, let answerOptions, _):
+            return answerOptions.filter { $0.side == "RightColumn" }
         default:
             return nil
         }

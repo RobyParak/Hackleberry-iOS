@@ -35,7 +35,7 @@ class MockDataLoader {
     }
     
     static func loadMockQuestions() -> [Question]? {
-        return loadJson(filename: "MockQuestion", type: [Question].self)
+        return loadJson(filename: "CorrectMockQuestion", type: [Question].self)
     }
     
     private static func loadJson<T: Decodable>(filename: String, type: T.Type) -> T? {
@@ -46,14 +46,21 @@ class MockDataLoader {
 
         do {
             let data = try Data(contentsOf: url)
-            print("JSON file size: \(data.count) bytes")
             let decoder = JSONDecoder()
             let result = try decoder.decode(T.self, from: data)
             print("Successfully decoded JSON")
             return result
+        } catch let DecodingError.keyNotFound(key, context) {
+            print("Missing key '\(key)' in \(context.codingPath)")
+        } catch let DecodingError.typeMismatch(type, context) {
+            print("Type mismatch for type \(type) in \(context.codingPath): \(context.debugDescription)")
+        } catch let DecodingError.valueNotFound(type, context) {
+            print("Missing value for type \(type) in \(context.codingPath): \(context.debugDescription)")
+        } catch let DecodingError.dataCorrupted(context) {
+            print("Data corrupted in \(context.codingPath): \(context.debugDescription)")
         } catch {
             print("Error decoding \(filename): \(error.localizedDescription)")
-            return nil
         }
+        return nil
     }
 }
