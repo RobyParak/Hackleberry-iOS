@@ -2,79 +2,87 @@
 //  DropdownCodeBlock.swift
 //  Hackleberry
 //
-
 import SwiftUI
 
 struct DropdownCodeBlock: View {
-    let content: String
-    let language: String
     let apiResponse: DropdownApiResponse
     let onOptionSelected: (String) -> Void
-
+    
     @State private var selectedOption: String = ""
-
+    
     var body: some View {
-        let placeholder = "**DROPDOWN**"
-        let placeholderIndex = content.range(of: placeholder)
-        let beforePlaceholder = placeholderIndex != nil ? String(content[..<placeholderIndex!.lowerBound]) : content
-        let afterPlaceholder = placeholderIndex != nil ? String(content[placeholderIndex!.upperBound...]) : ""
-
-        VStack(alignment: .leading, spacing: 8) {
-            // Text before the placeholder
-            Text(beforePlaceholder)
-                .font(.system(size: 15, weight: .regular, design: .monospaced))
-                .foregroundColor(.primary)
-
-            Menu {
-                ForEach(apiResponse.options, id: \.id) { option in
-                    Button(option.text) {
-                        selectedOption = option.text
-                        onOptionSelected(option.text) // Notify the parent
+        ScrollView {
+            ScrollView(.horizontal) {
+                VStack(alignment: .leading, spacing: 4) {
+                    let content = apiResponse.codeBlockText
+                    let placeholderPattern = "\\*\\*GAP.*?\\*\\*"
+                    let placeholderRange = content.range(of: placeholderPattern, options: .regularExpression)
+                    let beforePlaceholder = placeholderRange != nil ? String(content[..<placeholderRange!.lowerBound]) : content
+                    let afterPlaceholder = placeholderRange != nil ? String(content[placeholderRange!.upperBound...]) : ""
+                    
+                    HStack(alignment: .top, spacing: 0) {
+                        ForEach(parseJavaCode(cleanCodeText(beforePlaceholder)), id: \.self) { styledText in
+                            HighlightedText(
+                                text: styledText.text,
+                                color: styledText.color,
+                                weight: styledText.weight
+                            )
+                        }
+                        
+                        if placeholderRange != nil {
+                            Menu {
+                                ForEach(apiResponse.options, id: \.id) { option in
+                                    Button(option.text) {
+                                        selectedOption = option.text
+                                        onOptionSelected(option.text)
+                                    }
+                                }
+                            } label: {
+                                Text(selectedOption.isEmpty ? "Select an option" : selectedOption)
+                                    .font(.system(size: 15, weight: .bold, design: .monospaced))
+                                    .padding(4)
+                                    .background(Color.gray.opacity(0.3))
+                                    .cornerRadius(4)
+                            }
+                        }
+                        
+                        ForEach(parseJavaCode(cleanCodeText(afterPlaceholder)), id: \.self) { styledText in
+                            HighlightedText(
+                                text: styledText.text,
+                                color: styledText.color,
+                                weight: styledText.weight
+                            )
+                        }
                     }
                 }
-            } label: {
-                Text(selectedOption.isEmpty ? "Select an option" : selectedOption)
-                    .font(.system(size: 15, weight: .bold, design: .monospaced))
-                    .foregroundColor(selectedOption.isEmpty ? .gray : .blue)
+                .padding()
+                .background(Color.black.opacity(0.9))
+                .cornerRadius(8)
             }
-            Text(afterPlaceholder)
-                .font(.system(size: 15, weight: .regular, design: .monospaced))
-                .foregroundColor(.primary)
         }
-        .padding(16)
-        .background(Color(.systemGray6))
-        .cornerRadius(8)
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color.gray, lineWidth: 1)
-        )
+        .frame(maxWidth: .infinity)
     }
 }
 
-//struct DropdownCodeBlock_Previews: PreviewProvider {
-//    static var previews: some View {
-//        let mockApiResponse = DropdownApiResponse(
-//            id: "123e4567-e89b-12d3-a456-426614174000",
-//            explanation: "The correct answer is 'void' because it specifies no return type.",
-//            codeBlockText: "public static **DROPDOWN** main(String[] args) { System.out.println(\"Hello, World!\"); }",
-//            options: [
-//                Option(id: "1", text: "void", isCorrect: true),
-//                Option(id: "2", text: "int", isCorrect: false),
-//                Option(id: "3", text: "string", isCorrect: false),
-//                Option(id: "4", text: "decimal", isCorrect: false)
-//            ],
-//            type: "DROPDOWN"
-//        )
-//
-//        DropdownCodeBlock(
-//            content: "public static **DROPDOWN** main(String[] args) { System.out.println(\"Hello, World!\"); }",
-//            language: "Java",
-//            apiResponse: mockApiResponse,
-//            onOptionSelected: { option in
-//                print("Selected option: \(option)")
-//            }
-//        )
-//        .previewLayout(.sizeThatFits)
-//        .padding()
-//    }
-//}
+
+struct DropdownCodeBlock_Previews: PreviewProvider {
+    static var previews: some View {
+        DropdownCodeBlock(
+            apiResponse: DropdownApiResponse(
+                id: UUID(),
+                explanation: "Select the correct value for the variable.",
+                codeBlockText: "let x = **GAP1**;\nconsole.log(x);",
+                options: [
+                    Option(id: UUID(), text: "42", isCorrect: true, codeBlockFinder: nil, answerType: nil),
+                    Option(id: UUID(), text: "'Hello'", isCorrect: false, codeBlockFinder: nil, answerType: nil),
+                    Option(id: UUID(), text: "true", isCorrect: false, codeBlockFinder: nil, answerType: nil)
+                ],
+                type: "dropdown"
+            ),
+            onOptionSelected: { option in
+                print("Selected: \(option)")
+            }
+        )
+        .previewDisplayName("Dropdown Code Block Preview")
+    }
+}
