@@ -1,3 +1,7 @@
+//
+//  MatchingQuestionComponent.swift
+//  Hackleberry
+//
 import SwiftUI
 
 struct MatchingQuestionComponent: View {
@@ -22,7 +26,10 @@ struct MatchingQuestionComponent: View {
     ]
 
     var body: some View {
-        if case let .matchingQuestion(_, _, leftColumnTitle, rightColumnTitle, leftColumn, rightColumn, _) = question {
+        if case let .matchingQuestion(_, _, leftColumnTitle, rightColumnTitle, answerOptions, _) = question {
+            let leftOptions = answerOptions.filter { $0.side == "LeftColumn" }
+            let rightOptions = answerOptions.filter { $0.side == "RightColumn" }
+            
             VStack(alignment: .leading, spacing: 16) {
                 // Column Headers
                 HStack {
@@ -34,9 +41,9 @@ struct MatchingQuestionComponent: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                ForEach(0..<max(leftColumn.count, rightColumn.count), id: \.self) { index in
-                    let leftItem = leftColumn.indices.contains(index) ? leftColumn[index] : nil
-                    let rightItem = rightColumn.indices.contains(index) ? rightColumn[index] : nil
+                ForEach(0..<max(leftOptions.count, rightOptions.count), id: \.self) { index in
+                    let leftItem = leftOptions.indices.contains(index) ? leftOptions[index] : nil
+                    let rightItem = rightOptions.indices.contains(index) ? rightOptions[index] : nil
 
                     HStack(spacing: connectedSpacing) {
                         if let leftItem = leftItem {

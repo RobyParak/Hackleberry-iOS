@@ -71,42 +71,50 @@ class QuestionViewModel: ObservableObject {
     }
     
     func validateAnswer(isMatchingQuestion: Bool = false) {
-        validationMessage = nil
-        isAnswered = false
-        
-        guard let currentQuestion = currentQuestion else {
-            validationMessage = "Please select an answer."
-            return
-        }
-        
-        let isCorrect: Bool = {
-            if isMatchingQuestion {
-                guard case let .matchingQuestion(_, _, _, _, leftColumn, rightColumn, _) = currentQuestion,
-                      connections.count == leftColumn.count else { return false }
-                return connections.allSatisfy { (leftId, rightId) in
-                    rightColumn.first(where: { $0.id == rightId })?.matchId == leftId
-                }
-            } else {
-                return currentQuestion.options?.first(where: { $0.id == selectedAnswerId })?.isCorrect ?? false
+            validationMessage = nil
+            isAnswered = false
+
+            guard let currentQuestion = currentQuestion else {
+                validationMessage = "Please select an answer."
+                return
             }
-        }()
-        
-        handleValidationResult(isCorrect: isCorrect)
-    }
+
+            let isCorrect: Bool = {
+                if isMatchingQuestion {
+                    guard case let .matchingQuestion(_, _, _, _, answerOptions, _) = currentQuestion else { return false }
+                    let leftOptions = answerOptions.filter { $0.side == "LeftColumn" }
+                    let rightOptions = answerOptions.filter { $0.side == "RightColumn" }
+
+                    guard connections.count == leftOptions.count else { return false }
+
+                    return connections.allSatisfy { (leftId, rightId) in
+                        rightOptions.first(where: { $0.id == rightId })?.anotherSideMatchingAnswerId == leftId
+                    }
+                } else {
+                    return currentQuestion.options?.first(where: { $0.id == selectedAnswerId })?.isCorrect ?? false
+                }
+            }()
+
+            handleValidationResult(isCorrect: isCorrect)
+        }
+
     
     func updateMatchingSelection(leftId: String, rightId: String) {
         if !leftId.isEmpty { selectedLeftId = leftId }
         if !rightId.isEmpty { selectedRightId = rightId }
-        
+
         if let leftId = selectedLeftId, let rightId = selectedRightId {
             connections[leftId] = rightId
             selectedLeftId = nil
             selectedRightId = nil
-            
+
             if let currentQuestion = currentQuestion,
-               case let .matchingQuestion(_, _, _, _, leftColumn, _, _) = currentQuestion,
-               connections.count == leftColumn.count {
-                validateAnswer(isMatchingQuestion: true)
+               case let .matchingQuestion(_, _, _, _, answerOptions, _) = currentQuestion {
+                let leftOptions = answerOptions.filter { $0.side == "LeftColumn" }
+
+                if connections.count == leftOptions.count {
+                    validateAnswer(isMatchingQuestion: true)
+                }
             }
         }
     }
