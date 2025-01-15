@@ -39,7 +39,7 @@ struct LandingPageView: View {
                             EmptyHomepageView(student: student)
                         }
                     } else {
-                        ProgressView("Checking group membership...")
+                        LoadingView(message: "Checking group membership...")
                     }
                 } else {
                     LoadingView(message: "Loading your data...\nHang on tight!")

@@ -10,6 +10,8 @@ class StudentProfileViewModel: ObservableObject {
     @Published var errorMessage: String? = nil
     @Published var showError: Bool = false
     @Published var student: Student? = nil
+    @Published var studentStats: StudentStat? = nil
+
     private let studentService = StudentService()
     private let profanityChecker = ProfanityChecker()
     
@@ -52,6 +54,22 @@ class StudentProfileViewModel: ObservableObject {
                             self?.showError(message: "Failed to update details: \(error.localizedDescription)")
                         }
                     }
+                }
+            }
+        }
+    }
+    
+     func getStudentsStats(id: UUID) {
+        studentService.fetchStudentStats(id: id) { [weak self] result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let stats):
+                    self?.studentStats = stats
+                case .failure(let error):
+                    self?.studentStats = nil
+                    self?.errorMessage = "Error fetching student stats: \(error.localizedDescription)"
+                    self?.showError = true
+                    print(self?.errorMessage ?? "Unknown error")
                 }
             }
         }

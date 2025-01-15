@@ -108,4 +108,46 @@ class StudentService: StudentServiceApi {
             }
         }
     }
+    
+    func fetchStudentStats(id: UUID, completion: @escaping (Result<StudentStat, Error>) -> Void) {
+        guard let url = networkClient.createUrl(for: "students/\(id.uuidString.lowercased())/stats") else {
+            completion(.failure(NetworkError.invalidUrl))
+            return
+        }
+        guard let token = SessionManager.shared.jwtToken else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        networkClient.performRequest(request: request) { (result: Result<StudentStatResponseDTO, Error>) in
+            switch result {
+            case .success(let responseDTO):
+                // Map responseDTO to StudentStat
+                
+                let studentStat = StudentStat(
+                    studentId: responseDTO.studentId,
+                    totalXP: responseDTO.totalXP,
+                    level: responseDTO.level,
+                    xpToNextLevel: responseDTO.xPToNextLevel, // Correct capitalization
+                    streakNumber: responseDTO.streakNumber,
+                    streakFreezeAvailable: responseDTO.streakFreezeAvailable,
+                    lastStreakDay: DateFormatter.localizedString(
+                        from: responseDTO.lastStreakDay,
+                        dateStyle: .medium,
+                        timeStyle: .none
+                    ), // Format Date to String "yyyy-MM-dd"
+                    
+                    ///not really need the below but the BE gives it to me anyway ahah
+                    totalNumberOfAnswersCorrect: responseDTO.totalNumberOfAnswersCorrect,
+                    totalNumberOfAnswersIncorrect: responseDTO.totalNumberOfAnswersIncorrect,
+                    totalNumberOfExercisesCompleted: responseDTO.totalNumberOfExercisesCompleted
+                )
+                completion(.success(studentStat))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
 }

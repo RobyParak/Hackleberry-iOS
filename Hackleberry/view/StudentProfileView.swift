@@ -85,7 +85,7 @@ struct StudentProfileView: View {
                             Text(student.nickname)
                                 .font(.headline)
                                 .frame(height: standardHeight, alignment: .leading)
-                                .foregroundColor(.white)
+                                .foregroundColor(Theme.white)
                         }
                         
                         Text("Email Address:")
@@ -101,12 +101,12 @@ struct StudentProfileView: View {
                                     RoundedRectangle(cornerRadius: 6)
                                         .fill(Theme.darkGray)
                                 )
-                                .foregroundColor(.white)
+                                .foregroundColor(Theme.white)
                         } else {
                             Text(student.email)
                                 .font(.headline)
                                 .frame(height: standardHeight, alignment: .leading)
-                                .foregroundColor(.white)
+                                .foregroundColor(Theme.white)
                         }
                         
                         Button(action: {
@@ -147,6 +147,60 @@ struct StudentProfileView: View {
                     .padding(40)
                     .background(Theme.almostBlack)
                     
+                    if let stats = viewModel.studentStats {
+                        VStack(alignment: .leading) {
+                            // Player Level
+                            Text("Player Level: \(stats.level)")
+                                .font(.title3)
+                                .foregroundColor(Theme.white)
+                                .bold()
+                                .padding(.leading, 40)
+
+                            ProgressBar(
+                                progress: Double(stats.totalXP) / Double(stats.xpToNextLevel),
+                                currentValue: stats.totalXP,
+                                maxValue: stats.xpToNextLevel,
+                                backgroundColor: Color.gray.opacity(0.2),
+                                progressColor: Color.purple,
+                                textColor: Color.white,
+                                animated: true
+                            )
+
+                            // Current Streak
+                            HStack(spacing: 8) {
+                                Text("Current Streak: \(stats.streakNumber)")
+                                    .font(.headline)
+                                    .foregroundColor(Theme.white)
+                                
+                                if stats.streakFreezeAvailable {
+                                    HStack {
+                                        Image("streak_freeze")
+                                            .resizable()
+                                            .frame(width: 16, height: 16)
+                                        Text("Freeze available")
+                                            .font(.subheadline)
+                                            .foregroundColor(Theme.white)
+                                    }
+                                }
+                            }
+                            .padding(.leading, 40)
+                            .padding(.top, 8)
+
+                            // Your Achievements
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text("Your Achievements:")
+                                    .font(.title3)
+                                    .foregroundColor(Theme.white)
+                                HStack(spacing: 12) {
+                                    // To do: Get the achievements etc.
+                                }
+                            }
+                            .padding(.leading, 40)
+                            .padding(.top, 16)
+                        }
+                        .padding(.top)
+                    }
+
                 } else if viewModel.showError {
                     Text(viewModel.errorMessage ?? "An error occurred.")
                         .foregroundColor(.red)
@@ -164,6 +218,11 @@ struct StudentProfileView: View {
                 }
         .onAppear {
             viewModel.getStudentById(id: studentId)
+            viewModel.getStudentsStats(id: studentId)
+
+            UINavigationBar.appearance().scrollEdgeAppearance = UINavigationBarAppearance.hackleberryAppearance()
+            UINavigationBar.appearance().standardAppearance = UINavigationBarAppearance.hackleberryAppearance()
+            UINavigationBar.appearance().compactAppearance = UINavigationBarAppearance.hackleberryAppearance()
         }
         .navigationBarTitleDisplayMode(.inline)
         .applyHackleberryTheme()
