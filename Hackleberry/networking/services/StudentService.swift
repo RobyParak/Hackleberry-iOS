@@ -16,9 +16,15 @@ class StudentService: StudentServiceApi {
             completion(.failure(NetworkError.invalidUrl))
             return
         }
-
+        // Ensure JWT token is available
+        guard let token = SessionManager.shared.jwtToken else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
+        
         networkClient.performRequest(request: request, completion: completion)
     }
 
@@ -27,9 +33,14 @@ class StudentService: StudentServiceApi {
             completion(.failure(NetworkError.invalidUrl))
             return
         }
-
+        // Ensure JWT token is available
+        guard let token = SessionManager.shared.jwtToken else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
 
         networkClient.performRequest(request: request, completion: completion)
     }
@@ -40,9 +51,16 @@ class StudentService: StudentServiceApi {
             return
         }
 
+        // Ensure JWT token is available
+        guard let token = SessionManager.shared.jwtToken else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
+        
         var request = URLRequest(url: url)
         request.httpMethod = "PUT"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
 
         do {
             let jsonData = try JSONEncoder().encode(student)

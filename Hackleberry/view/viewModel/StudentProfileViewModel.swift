@@ -9,39 +9,59 @@ import Combine
 class StudentProfileViewModel: ObservableObject {
     @Published var errorMessage: String? = nil
     @Published var showError: Bool = false
+    @Published var student: Student? = nil
     private let studentService = StudentService()
     private let profanityChecker = ProfanityChecker()
-
+    
+    func getStudentById(id: UUID) {
+        studentService.fetchStudentById(id: id) { [weak self] result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let fetchedStudent):
+                    self?.student = fetchedStudent
+                case .failure(let error):
+                    self?.student = nil
+                    self?.errorMessage = "Error fetching student: \(error.localizedDescription)"
+                    self?.showError = true
+                    print(self?.errorMessage ?? "Unknown error")
+                }
+            }
+        }
+    }
+    
     func updateStudentDetails(id: UUID, firstName: String, lastName: String, nickname: String, email: String) {
-        //fist we check that the nickname is okay:
-        checkProfanities(nickname) { containsProfanity, errorMessage in
-             DispatchQueue.main.async {
-                 if let errorMessage = errorMessage {
-                     self.showError(message: errorMessage)
-                     return
-                 }
+        // First, check that the nickname is okay:
+        checkProfanities(nickname) { [weak self] containsProfanity, errorMessage in
+            DispatchQueue.main.async {
+                if let errorMessage = errorMessage {
+                    self?.showError(message: errorMessage)
+                    return
+                }
                 
-                // Proceed with API call
                 let studentDTO = PutStudentDTO(firstName: firstName, lastName: lastName, nickname: nickname, email: email)
-                self.studentService.updateStudent(id: id, student: studentDTO) { result in
+                self?.studentService.updateStudent(id: id, student: studentDTO) { result in
                     DispatchQueue.main.async {
                         switch result {
                         case .success:
                             print("Successfully updated student details")
+//                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { // tried added some delay but it won't work
+//                                self?.getStudentById(id: id)
+//                            }
                         case .failure(let error):
-                            self.showError(message: "Failed to update details: \(error.localizedDescription)")
+                            print("Failed to update student details: \(error.localizedDescription)")
+                            self?.showError(message: "Failed to update details: \(error.localizedDescription)")
                         }
                     }
                 }
             }
         }
     }
-
+    
     private func showError(message: String) {
         errorMessage = message
         showError = true
     }
-
+    
     private func checkProfanities(_ nickname: String, completion: @escaping (Bool, String?) -> Void) {
         profanityChecker.containsProfanity(nickname) { containsProfanity, error in
             if let error = error {
