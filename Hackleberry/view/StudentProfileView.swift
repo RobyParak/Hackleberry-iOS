@@ -150,8 +150,8 @@ struct StudentProfileView: View {
                 } else if viewModel.showError {
                     Text(viewModel.errorMessage ?? "An error occurred.")
                         .foregroundColor(.red)
-                } else {
-                    ProgressView("Loading...")
+                }else {
+                    LoadingView(message: "Loading your personal data...\nHang on tight!")
                 }
             }
             .overlay(
@@ -160,7 +160,7 @@ struct StudentProfileView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .refreshable {
-                    viewModel.getStudentById(id: studentId) // Fetch student data again
+                    viewModel.getStudentById(id: studentId) // pull to refresh
                 }
         .onAppear {
             viewModel.getStudentById(id: studentId)

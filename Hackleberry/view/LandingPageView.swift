@@ -42,7 +42,7 @@ struct LandingPageView: View {
                         ProgressView("Checking group membership...")
                     }
                 } else {
-                    ProgressView("Loading student data...")
+                    LoadingView(message: "Loading your data...\nHang on tight!")
                 }
             }
             .onAppear {
