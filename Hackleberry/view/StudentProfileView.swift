@@ -6,10 +6,11 @@
 import SwiftUI
 
 struct StudentProfileView: View {
-    @StateObject private var viewModel = StudentProfileViewModel()
+    @ObservedObject var viewModel: StudentProfileViewModel
     @State private var isEditing = false
     @State private var updatedNickname = ""
     @State private var updatedEmail = ""
+    @State private var selectedAchievement: AchievementDetails?
     
     let studentId: UUID
     @State private var isJoinClassOverlayPresented = false
@@ -119,10 +120,9 @@ struct StudentProfileView: View {
                                     nickname: updatedNickname,
                                     email: updatedEmail
                                 )
-                                // Add a delay before refreshing
-                                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                                          viewModel.getStudentById(id: student.id)
-                                      }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                                    viewModel.getStudentById(id: student.id)
+                                }
                             } else {
                                 // Start editing
                                 updatedNickname = student.nickname
@@ -149,13 +149,13 @@ struct StudentProfileView: View {
                     
                     if let stats = viewModel.studentStats {
                         VStack(alignment: .leading) {
-                            // Player Level
                             Text("Player Level: \(stats.level)")
                                 .font(.title3)
                                 .foregroundColor(Theme.white)
                                 .bold()
+                                .padding(.top)
                                 .padding(.leading, 40)
-
+                            
                             ProgressBar(
                                 progress: Double(stats.totalXP) / Double(stats.xpToNextLevel),
                                 currentValue: stats.totalXP,
@@ -165,7 +165,6 @@ struct StudentProfileView: View {
                                 textColor: Color.white,
                                 animated: true
                             )
-
                             // Current Streak
                             HStack(spacing: 8) {
                                 Text("Current Streak: \(stats.streakNumber)")
@@ -185,46 +184,91 @@ struct StudentProfileView: View {
                             }
                             .padding(.leading, 40)
                             .padding(.top, 8)
-
-                            // Your Achievements
+                            
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("Your Achievements:")
                                     .font(.title3)
                                     .foregroundColor(Theme.white)
-                                HStack(spacing: 12) {
-                                    // To do: Get the achievements etc.
+                                
+                                if viewModel.studentAchivements.isEmpty {
+                                    Text("No achievements yet")
+                                        .font(.subheadline)
+                                        .foregroundColor(Theme.darkerWhite)
+                                        .padding(.bottom, 16)
+
+                                } else {
+                                    AchievementsGridView(
+                                        selectedAchievement: $selectedAchievement,
+                                        achievements: viewModel.studentAchivements
+                                    )
+                                    .padding(.bottom, 16)
                                 }
                             }
                             .padding(.leading, 40)
                             .padding(.top, 16)
                         }
                         .padding(.top)
+                        .padding(.leading, 40)
+                    } else if viewModel.showError {
+                        Text(viewModel.errorMessage ?? "An error occurred.")
+                            .foregroundColor(.red)
+                    } else {
+                        LoadingView(message: "Loading your personal data...\nHang on tight!")
                     }
-
-                } else if viewModel.showError {
-                    Text(viewModel.errorMessage ?? "An error occurred.")
-                        .foregroundColor(.red)
-                }else {
-                    LoadingView(message: "Loading your personal data...\nHang on tight!")
                 }
             }
-            .overlay(
-                JoinClassOverlay(isPresented: $isJoinClassOverlayPresented)
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .refreshable {
+                viewModel.getStudentById(id: studentId) // pull to refresh
+            }
+            .onAppear {
+                viewModel.loadStudentData(id: studentId)
+                
+                UINavigationBar.appearance().scrollEdgeAppearance = UINavigationBarAppearance.hackleberryAppearance()
+                UINavigationBar.appearance().standardAppearance = UINavigationBarAppearance.hackleberryAppearance()
+                UINavigationBar.appearance().compactAppearance = UINavigationBarAppearance.hackleberryAppearance()
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .applyHackleberryTheme()
         }
-        .refreshable {
-                    viewModel.getStudentById(id: studentId) // pull to refresh
-                }
-        .onAppear {
-            viewModel.getStudentById(id: studentId)
-            viewModel.getStudentsStats(id: studentId)
+        .edgesIgnoringSafeArea(.bottom)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
 
-            UINavigationBar.appearance().scrollEdgeAppearance = UINavigationBarAppearance.hackleberryAppearance()
-            UINavigationBar.appearance().standardAppearance = UINavigationBarAppearance.hackleberryAppearance()
-            UINavigationBar.appearance().compactAppearance = UINavigationBarAppearance.hackleberryAppearance()
+struct AchievementsGridView: View {
+    @Binding var selectedAchievement: AchievementDetails?
+    var achievements: [AchievementDetails]
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 16)], spacing: 16) {
+            ForEach(achievements, id: \.name) { achievement in
+                VStack {
+                    AsyncImage(url: URL(string: achievement.imageUrl)) { image in
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 60, height: 60)
+                            .clipShape(Circle())
+                            .onTapGesture {
+                                withAnimation {
+                                    selectedAchievement = achievement
+                                }
+                            }
+                    } placeholder: {
+                        ProgressView()
+                            .frame(width: 60, height: 60)
+                    }
+
+                    Text(achievement.name)
+                        .font(.headline)
+                        .foregroundColor(Theme.white)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding()
+                .cornerRadius(8)
+            }
         }
-        .navigationBarTitleDisplayMode(.inline)
-        .applyHackleberryTheme()
+        .padding(.horizontal, 16)
     }
 }

@@ -16,6 +16,12 @@ class StudentProfileViewModel: ObservableObject {
     private let studentService = StudentService()
     private let profanityChecker = ProfanityChecker()
     
+    func loadStudentData(id: UUID) {
+        getStudentById(id: id)
+        getStudentsStats(id: id)
+        getStudentsAchievements(id: id)
+    }
+    
     func getStudentById(id: UUID) {
         studentService.fetchStudentById(id: id) { [weak self] result in
             DispatchQueue.main.async {
