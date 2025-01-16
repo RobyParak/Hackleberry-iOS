@@ -24,6 +24,7 @@ struct QuestionView: View {
     @ObservedObject var viewModel: QuestionViewModel
     @State private var showingExplanation = false
     @State private var backendResponse: StudentStatResponseDTO?
+    @State private var showingNoExplanationMessage = false
     
     init(exerciseId: UUID, viewModel: QuestionViewModel? = nil) {
           self.exerciseId = exerciseId
@@ -95,21 +96,28 @@ struct QuestionView: View {
                             HStack(spacing: 16) {
                                 // See Explanation Button
                                 Button(action: {
-                                    showingExplanation.toggle() // Show ExplanationView
+                                    if viewModel.currentQuestion?.explanation == nil {
+                                        // No explanation available
+                                        showingNoExplanationMessage = true // Show a message
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                            showingNoExplanationMessage = false // Hide the message after 2 seconds
+                                        }
+                                    } else {
+                                        showingExplanation.toggle() // Show ExplanationOverlay
+                                    }
                                 }) {
-                                    Text("See Explanation")
+                                    Text(showingExplanation ? "Close Explanation" : "See Explanation")
                                         .font(.title3)
                                         .padding(.vertical, 10)
                                         .padding(.horizontal, 30)
                                         .frame(minHeight: 80)
-                                        .background(Color.gray)
+                                        .background(viewModel.currentQuestion?.explanation == nil ? Color.gray : Theme.green)
                                         .cornerRadius(8)
                                 }
                                 .disabled(viewModel.selectedAnswerId == nil)
-                                .disabled(viewModel.currentQuestion?.explanation == nil) //disabled if no explanation is provided, maybe in this case it needs a feedback to the user
                                 .frame(maxWidth: .infinity)
-                                .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2) // Drop shadow
-                                
+                                .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2)
+
                                 // Next Question Button
                                 Button(action: {
                                     viewModel.nextQuestion()
@@ -122,11 +130,26 @@ struct QuestionView: View {
                                         .background(Theme.green)
                                         .cornerRadius(8)
                                 }
-                                .frame(maxWidth: .infinity) // Make the button take up equal width
-                                .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2) // Drop shadow
+                                .frame(maxWidth: .infinity)
+                                .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2)
                             }
                             .padding(.bottom, 14)
                             .padding(.horizontal, 16)
+                            .overlay(
+                                showingNoExplanationMessage ?
+                                    Text("No explanation available. Ask your teacher.")
+                                        .font(.body)
+                                        .foregroundColor(Theme.white)
+                                        .padding(.vertical, 10) // Add padding inside the message
+                                        .padding(.horizontal, 20) // Add horizontal padding for better spacing
+                                        .background(Color.red.opacity(0.8))
+                                        .cornerRadius(8)
+                                        .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2)
+                                        .padding(.bottom, 60) // Move the message higher
+                                        .transition(.opacity) // Smooth appearance and disappearance
+                                        .zIndex(1) // Ensure it's above other views
+                                    : nil
+                            )
                         } else {
                             Button(action: {
                                 viewModel.validateAnswer()
@@ -154,9 +177,20 @@ struct QuestionView: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
             .background(Theme.gradientBackground.edgesIgnoringSafeArea(.all))
             .foregroundStyle(Theme.white)
-            .sheet(isPresented: $showingExplanation) {
-                ExplanationView(question: viewModel.currentQuestion!,   viewModel: viewModel)
-            }
+            .overlay(
+                showingExplanation ?
+                    ExplanationOverlay(question: viewModel.currentQuestion!)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .padding(.bottom, 120)
+                        .background(
+                            Color.black.opacity(0.5)
+                                .edgesIgnoringSafeArea(.all)
+                                .onTapGesture {
+                                    showingExplanation = false
+                                }
+                        )
+                : nil
+            )
         }
         .onAppear {
             Task {
