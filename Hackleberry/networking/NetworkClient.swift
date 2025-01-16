@@ -36,7 +36,6 @@ class NetworkClient {
             guard (200...299).contains(httpResponse.statusCode) else {
                 let message: String? = {
                     if let data = data, let responseBody = String(data: data, encoding: .utf8) {
-                        print("Response Body: \(responseBody)")
                         return responseBody
                     }
                     return nil
@@ -56,16 +55,20 @@ class NetworkClient {
             }
 
             do {
-                let decodedResponse = try JSONDecoder().decode(T.self, from: data)
+                let decoder = JSONDecoder()
+                let dateFormatter = DateFormatter()
+                dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss" // Matches "2025-01-15T00:00:00"
+                decoder.dateDecodingStrategy = .formatted(dateFormatter) // Use custom date decoding strategy
+
+                let decodedResponse = try decoder.decode(T.self, from: data)
                 completion(.success(decodedResponse))
+            } catch let DecodingError.dataCorrupted(context) {
+                print("Decoding error: Data corrupted - \(context.debugDescription)")
+                print("Context: \(context.codingPath)")
+                completion(.failure(NetworkError.decodingError))
             } catch {
-                // Fallback: If decoding fails but HTTP status is in the 200 range, treat it as a success for T == EmptyResponse
-                print("Network Client - Decoding error: \(error.localizedDescription)")
-                if T.self == EmptyResponse.self {
-                    completion(.success(EmptyResponse() as! T))
-                } else {
-                    completion(.failure(NetworkError.decodingError))
-                }
+                print("Decoding error: \(error.localizedDescription)")
+                completion(.failure(NetworkError.decodingError))
             }
         }
         task.resume()

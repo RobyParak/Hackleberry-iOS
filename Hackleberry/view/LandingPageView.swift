@@ -16,7 +16,7 @@ struct LandingPageView: View {
                     // Profile Icon
                     HStack {
                         Spacer()
-                        NavigationLink(destination: StudentProfileView(student: student)) {
+                        NavigationLink(destination: StudentProfileView(viewModel: StudentProfileViewModel(), studentId: student.id)) {
                             VStack {
                                 Image("profile_icon")
                                     .resizable()
@@ -39,10 +39,10 @@ struct LandingPageView: View {
                             EmptyHomepageView(student: student)
                         }
                     } else {
-                        ProgressView("Checking group membership...")
+                        LoadingView(message: "Checking group membership...")
                     }
                 } else {
-                    ProgressView("Loading student data...")
+                    LoadingView(message: "Loading your data...\nHang on tight!")
                 }
             }
             .onAppear {

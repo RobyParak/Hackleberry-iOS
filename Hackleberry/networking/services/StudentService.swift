@@ -6,44 +6,62 @@ import Foundation
 
 class StudentService: StudentServiceApi {
     private let networkClient: NetworkClient
-
+    
     init(networkClient: NetworkClient = NetworkClient()) {
         self.networkClient = networkClient
     }
-
+    
     func fetchStudentById(id: UUID, completion: @escaping (Result<Student, Error>) -> Void) {
         guard let url = networkClient.createUrl(for: "students/\(id.uuidString.lowercased())") else {
             completion(.failure(NetworkError.invalidUrl))
             return
         }
-
+        // Ensure JWT token is available
+        guard let token = SessionManager.shared.jwtToken else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
+        
         networkClient.performRequest(request: request, completion: completion)
     }
-
+    
     func fetchStudentCourses(id: UUID, completion: @escaping (Result<[Course], Error>) -> Void) {
         guard let url = networkClient.createUrl(for: "students/\(id.uuidString)/courses") else {
             completion(.failure(NetworkError.invalidUrl))
             return
         }
-
+        // Ensure JWT token is available
+        guard let token = SessionManager.shared.jwtToken else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
-
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
+        
         networkClient.performRequest(request: request, completion: completion)
     }
-
+    
     func updateStudent(id: UUID, student: PutStudentDTO, completion: @escaping (Result<Student, Error>) -> Void) {
         guard let url = networkClient.createUrl(for: "students/\(id.uuidString)") else {
             completion(.failure(NetworkError.invalidUrl))
             return
         }
-
+        
+        // Ensure JWT token is available
+        guard let token = SessionManager.shared.jwtToken else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
+        
         var request = URLRequest(url: url)
         request.httpMethod = "PUT"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
+        
         do {
             let jsonData = try JSONEncoder().encode(student)
             request.httpBody = jsonData
@@ -51,7 +69,7 @@ class StudentService: StudentServiceApi {
             completion(.failure(NetworkError.encodingError))
             return
         }
-
+        
         networkClient.performRequest(request: request, completion: completion)
     }
     
@@ -60,18 +78,18 @@ class StudentService: StudentServiceApi {
             completion(.failure(NetworkError.invalidUrl))
             return
         }
-
+        
         // Ensure JWT token is available
         guard let token = SessionManager.shared.jwtToken else {
             completion(.failure(NetworkError.unauthorized))
             return
         }
-
+        
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
-
+        
         let body = ["joinCode": joinCode]
         do {
             let jsonData = try JSONSerialization.data(withJSONObject: body, options: [])
@@ -80,7 +98,7 @@ class StudentService: StudentServiceApi {
             completion(.failure(NetworkError.encodingError))
             return
         }
-
+        
         networkClient.performRequest(request: request) { (result: Result<Data, Error>) in
             switch result {
             case .success:
@@ -90,4 +108,70 @@ class StudentService: StudentServiceApi {
             }
         }
     }
-}
+    
+    func fetchStudentStats(id: UUID, completion: @escaping (Result<StudentStat, Error>) -> Void) {
+        guard let url = networkClient.createUrl(for: "students/\(id.uuidString.lowercased())/stats") else {
+            completion(.failure(NetworkError.invalidUrl))
+            return
+        }
+        guard let token = SessionManager.shared.jwtToken else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        networkClient.performRequest(request: request) { (result: Result<StudentStatResponseDTO, Error>) in
+            switch result {
+            case .success(let responseDTO):
+                // Map responseDTO to StudentStat
+                
+                let studentStat = StudentStat(
+                    studentId: responseDTO.studentId,
+                    totalXP: responseDTO.totalXP,
+                    level: responseDTO.level,
+                    xpToNextLevel: responseDTO.xPToNextLevel, // Correct capitalization
+                    streakNumber: responseDTO.streakNumber,
+                    streakFreezeAvailable: responseDTO.streakFreezeAvailable,
+                    lastStreakDay: DateFormatter.localizedString(
+                        from: responseDTO.lastStreakDay,
+                        dateStyle: .medium,
+                        timeStyle: .none
+                    ), // Format Date to String "yyyy-MM-dd"
+                    
+                    ///not really need the below but the BE gives it to me anyway ahah
+                    totalNumberOfAnswersCorrect: responseDTO.totalNumberOfAnswersCorrect,
+                    totalNumberOfAnswersIncorrect: responseDTO.totalNumberOfAnswersIncorrect,
+                    totalNumberOfExercisesCompleted: responseDTO.totalNumberOfExercisesCompleted
+                )
+                completion(.success(studentStat))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+    
+    func fetchStudentAchievements(id: UUID, completion: @escaping (Result<[AchievementDetails], Error>) -> Void) {
+        guard let url = networkClient.createUrl(for: "students/\(id.uuidString.lowercased())/achievements") else {
+            completion(.failure(NetworkError.invalidUrl))
+            return
+        }
+        guard let token = SessionManager.shared.jwtToken else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        
+        networkClient.performRequest(request: request) { (result: Result<StudentAchievementsResponseDTO, Error>) in
+            switch result {
+            case .success(let responseDTO):
+                // Directly use the achievements from the response
+                completion(.success(responseDTO.achievements))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+} 

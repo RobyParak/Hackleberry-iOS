@@ -6,13 +6,27 @@ import Foundation
 
 struct StudentStatResponseDTO: Codable {
     let studentId: UUID
-    var totalNumberOfAnswersCorrect: Int
-    var totalNumberOfAnswersIncorrect: Int
-    var totalNumberOfExercisesCompleted: Int
-    var totalXP: Int
-    var level: Int
-    var XPToNextLevel: Int
-    var streakNumber: Int
-    var streakFreezeAvailable: Bool
-    var lastStreakDay: Date
+    let totalNumberOfAnswersCorrect: Int
+    let totalNumberOfAnswersIncorrect: Int
+    let totalNumberOfExercisesCompleted: Int
+    let totalXP: Int
+    let level: Int
+    let xPToNextLevel: Int
+    let streakNumber: Int
+    let streakFreezeAvailable: Bool
+    let lastStreakDay: Date
+
+    private enum CodingKeys: String, CodingKey {
+        case studentId
+        case totalNumberOfAnswersCorrect
+        case totalNumberOfAnswersIncorrect
+        case totalNumberOfExercisesCompleted
+        case totalXP
+        case level
+        case xPToNextLevel = "xpToNextLevel" 
+        case streakNumber
+        case streakFreezeAvailable
+        case lastStreakDay
+    }
 }
+
