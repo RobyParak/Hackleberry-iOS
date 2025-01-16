@@ -16,7 +16,7 @@ struct LandingPageView: View {
                     // Profile Icon
                     HStack {
                         Spacer()
-                        NavigationLink(destination: StudentProfileView(studentId: student.id)) {
+                        NavigationLink(destination: StudentProfileView(viewModel: StudentProfileViewModel(), studentId: student.id)) {
                             VStack {
                                 Image("profile_icon")
                                     .resizable()

@@ -11,7 +11,8 @@ class StudentProfileViewModel: ObservableObject {
     @Published var showError: Bool = false
     @Published var student: Student? = nil
     @Published var studentStats: StudentStat? = nil
-
+    @Published var studentAchivements : [AchievementDetails] = []
+    
     private let studentService = StudentService()
     private let profanityChecker = ProfanityChecker()
     
@@ -46,9 +47,9 @@ class StudentProfileViewModel: ObservableObject {
                         switch result {
                         case .success:
                             print("Successfully updated student details")
-//                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { // tried added some delay but it won't work
-//                                self?.getStudentById(id: id)
-//                            }
+                            //                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { // tried added some delay to refeshe the UI but it won't work
+                            //                                self?.getStudentById(id: id)                        // I left it here to show you my efforts.
+                            //                            }
                         case .failure(let error):
                             print("Failed to update student details: \(error.localizedDescription)")
                             self?.showError(message: "Failed to update details: \(error.localizedDescription)")
@@ -59,7 +60,7 @@ class StudentProfileViewModel: ObservableObject {
         }
     }
     
-     func getStudentsStats(id: UUID) {
+    func getStudentsStats(id: UUID) {
         studentService.fetchStudentStats(id: id) { [weak self] result in
             DispatchQueue.main.async {
                 switch result {
@@ -74,6 +75,25 @@ class StudentProfileViewModel: ObservableObject {
             }
         }
     }
+    
+    func getStudentsAchievements(id: UUID) {
+        studentService.fetchStudentAchievements(id: id) { [weak self] result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let achievements):
+                    if achievements.isEmpty {
+                        self?.showError(message: "No achievements yet")
+                    } else {
+                        self?.studentAchivements = achievements
+                    }
+                case .failure(let error):
+                    self?.showError(message: "Error fetching achievements: \(error.localizedDescription)")
+                    print(self?.errorMessage ?? "Unknown error")
+                }
+            }
+        }
+    }
+    
     
     private func showError(message: String) {
         errorMessage = message
