@@ -1,10 +1,10 @@
 //
-//  AchievementDTO.swift
+//  AchievementDetailsDTO.swift
 //  Hackleberry
 //
 import Foundation
 
-struct AchievementDTO: Codable {
+struct AchievementDetails: Codable {
     let name: String
     let description: String
     let imageUrl: String
