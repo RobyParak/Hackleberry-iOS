@@ -11,15 +11,18 @@ struct CourseView: View {
     @State private var modules: [Module] = []
     @State private var selectedModuleId: UUID?
     @State private var topics: [Topic] = []
-
+    @State private var navigateToLeaderboard = false
+    @State private var leaderboardCourseId: UUID?
+    
     let buttonHeight: CGFloat = 65 // button height for consistency
-
+    
     var body: some View {
         VStack {
             // Navigation Bar
             NavigationBar(
                 onLeaderboardsClicked: {
-                    print("Leaderboards Clicked")
+                    leaderboardCourseId = course?.id
+                    navigateToLeaderboard = true // Trigger navigation
                 },
                 onCourseOverlayOpen: {
                     print("Course Overlay Opened")
@@ -32,19 +35,27 @@ struct CourseView: View {
                 },
                 currentCourse: course?.programmingLanguage ?? "" // No default, empty string if nil, the nav bar had a default icon as backup.
             )
-
+            
+            // NavigationLink for LeaderboardView
+            NavigationLink(
+                destination: LeaderboardView(courseId: courseId, viewModel: LeaderboardViewModel(courseId: UUID())),
+                isActive: $navigateToLeaderboard
+            ) {
+                EmptyView()
+            }
+            
             // Course Title
             Text(course?.name ?? "Loading...")
                 .font(.title3)
                 .bold()
                 .foregroundStyle(.white)
                 .padding(4)
-
+            
             Text("Modules")
                 .font(.headline)
                 .foregroundColor(.gray)
                 .padding(.bottom, 8)
-
+            
             // Modules Grid
             if !modules.isEmpty {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
@@ -70,7 +81,7 @@ struct CourseView: View {
                     }
                 }
                 .padding()
-
+                
                 // Display Topics if a Module is Selected
                 if !topics.isEmpty, let selectedModule = modules.first(where: { $0.id == selectedModuleId }) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -78,11 +89,10 @@ struct CourseView: View {
                             .font(.headline)
                             .foregroundColor(Theme.white)
                             .padding(.vertical, 6)
-
+                        
                         ForEach(topics, id: \.id) { topic in
                             NavigationLink(
-                                destination: ExerciseListView(exercises: loadExercises(for: topic), topicName: topic.name)
-                                    .applyHackleberryTheme()
+                                destination: ExerciseListView(courseId:courseId, exercises: loadExercises(for: topic), topicName: topic.name)
                             ) {
                                 Text(topic.name)
                                     .font(.headline)
@@ -114,7 +124,7 @@ struct CourseView: View {
         }
         .frame(maxWidth: .infinity)
     }
-
+    
     private func loadCourseAndModules() {
         if let loadedCourses = MockDataLoader.loadMockCourse() {
             if let selectedCourse = loadedCourses.first(where: { $0.id == courseId }) {
@@ -126,7 +136,7 @@ struct CourseView: View {
             }
         }
     }
-
+    
     private func loadTopics(for moduleId: UUID) {
         if let loadedTopics = MockDataLoader.loadTopics(forModuleId: moduleId.uuidString) {
             self.topics = loadedTopics

@@ -5,6 +5,7 @@
 import SwiftUI
 
 struct LeaderboardView: View {
+    let courseId: UUID
     @StateObject var viewModel: LeaderboardViewModel
     @Environment(\.presentationMode) var presentationMode // For navigation back logic
 
@@ -160,6 +161,6 @@ struct LeaderboardRowView: View {
 
 struct LeaderboardView_Previews: PreviewProvider {
     static var previews: some View {
-        LeaderboardView(viewModel: LeaderboardViewModel(courseID: UUID()))
+        LeaderboardView(courseId: UUID(),viewModel: LeaderboardViewModel(courseId: UUID()))
     }
 }

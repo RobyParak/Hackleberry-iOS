@@ -2,34 +2,26 @@
 //  QuestionView.swift
 //  Hackleberry
 //
-//  Get all question from exercise ID that was given. Mock API for now
-// endpoint is:
-// http://localhost:8080/exercises/{exerciseId}/questions
-//
-//Put logic in viewModel, only use this for seeing.
-// 1. get questions
-// 2 call a method that based on type returs the component?
-// disply question and options
 //
 // if exam has timer
-// if exam confirm is automatic
-// else confirm button triggers the event to validate answer
 // viewModel to ansersCorrect++
 //
 //
 import SwiftUI
 
 struct QuestionView: View {
+    let courseId: UUID
     let exerciseId: UUID
     @ObservedObject var viewModel: QuestionViewModel
     @State private var showingExplanation = false
     @State private var backendResponse: StudentStatResponseDTO?
     @State private var showingNoExplanationMessage = false
     
-    init(exerciseId: UUID, viewModel: QuestionViewModel? = nil) {
-          self.exerciseId = exerciseId
-          self.viewModel = viewModel ?? QuestionViewModel(exerciseId: exerciseId)
-      }
+    init(courseId: UUID,exerciseId: UUID, viewModel: QuestionViewModel? = nil) {
+        self.courseId = courseId
+        self.exerciseId = exerciseId
+        self.viewModel = viewModel ?? QuestionViewModel(exerciseId: exerciseId)
+    }
     
     var body: some View {
         GeometryReader { geometry in
@@ -47,8 +39,10 @@ struct QuestionView: View {
                         .hidden() // Hide the invisible NavigationLink
                     } else {
                         // NavigationLink(destination: EndExerciseViewPass(backendResponse: response)) {
-                        NavigationLink(destination: EndExerciseViewPass(), isActive: .constant(true)) {
-                            EmptyView() // Trigger navigation automatically
+                        NavigationLink(
+                            destination: EndExerciseViewPass(courseId: courseId),
+                            isActive: .constant(true)
+                        ) { EmptyView() // Trigger navigation automatically
                         }
                         .hidden() // Hide the invisible NavigationLink
                     }
@@ -83,7 +77,7 @@ struct QuestionView: View {
                                 isCorrect: viewModel.isCorrect
                             )
                             .frame(maxWidth: .infinity) // Stretch to the full width of the screen
-
+                            
                             if viewModel.isAnswered {
                                 Text(viewModel.validationMessage ?? "")
                                     .font(.title)
@@ -117,7 +111,7 @@ struct QuestionView: View {
                                 .disabled(viewModel.selectedAnswerId == nil)
                                 .frame(maxWidth: .infinity)
                                 .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2)
-
+                                
                                 // Next Question Button
                                 Button(action: {
                                     viewModel.nextQuestion()
@@ -137,18 +131,18 @@ struct QuestionView: View {
                             .padding(.horizontal, 16)
                             .overlay(
                                 showingNoExplanationMessage ?
-                                    Text("No explanation available. Ask your teacher.")
-                                        .font(.body)
-                                        .foregroundColor(Theme.white)
-                                        .padding(.vertical, 10) // Add padding inside the message
-                                        .padding(.horizontal, 20) // Add horizontal padding for better spacing
-                                        .background(Color.red.opacity(0.8))
-                                        .cornerRadius(8)
-                                        .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2)
-                                        .padding(.bottom, 60) // Move the message higher
-                                        .transition(.opacity) // Smooth appearance and disappearance
-                                        .zIndex(1) // Ensure it's above other views
-                                    : nil
+                                Text("No explanation available. Ask your teacher.")
+                                    .font(.body)
+                                    .foregroundColor(Theme.white)
+                                    .padding(.vertical, 10) // Add padding inside the message
+                                    .padding(.horizontal, 20) // Add horizontal padding for better spacing
+                                    .background(Color.red.opacity(0.8))
+                                    .cornerRadius(8)
+                                    .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2)
+                                    .padding(.bottom, 60) // Move the message higher
+                                    .transition(.opacity) // Smooth appearance and disappearance
+                                    .zIndex(1) // Ensure it's above other views
+                                : nil
                             )
                         } else {
                             Button(action: {
@@ -179,16 +173,16 @@ struct QuestionView: View {
             .foregroundStyle(Theme.white)
             .overlay(
                 showingExplanation ?
-                    ExplanationOverlay(question: viewModel.currentQuestion!)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .padding(.bottom, 120)
-                        .background(
-                            Color.black.opacity(0.5)
-                                .edgesIgnoringSafeArea(.all)
-                                .onTapGesture {
-                                    showingExplanation = false
-                                }
-                        )
+                ExplanationOverlay(question: viewModel.currentQuestion!)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.bottom, 120)
+                    .background(
+                        Color.black.opacity(0.5)
+                            .edgesIgnoringSafeArea(.all)
+                            .onTapGesture {
+                                showingExplanation = false
+                            }
+                    )
                 : nil
             )
         }

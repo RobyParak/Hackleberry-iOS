@@ -5,6 +5,7 @@
 import SwiftUI
 
 struct ExerciseListView: View {
+    let courseId: UUID
     let exercises: [Exercise]
     let topicName: String
     
@@ -29,6 +30,7 @@ struct ExerciseListView: View {
                             ForEach(exercises, id: \.id) { exercise in
                                 let viewModel = QuestionViewModel(exerciseId: exercise.id)
                                 NavigationLink(destination: QuestionView(
+                                    courseId: courseId,
                                     exerciseId: exercise.id,
                                     viewModel: viewModel
                                 )) {
