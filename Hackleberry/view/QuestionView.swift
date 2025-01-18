@@ -12,15 +12,20 @@ import SwiftUI
 struct QuestionView: View {
     let courseId: UUID
     let exerciseId: UUID
+    let isTopicExam: Bool
     @ObservedObject var viewModel: QuestionViewModel
     @State private var showingExplanation = false
     @State private var navigateToFailed = false
     @State private var navigateToPassed = false
     @State private var showingNoExplanationMessage = false
+    @State private var remainingTime: Int = 30 // Timer set to 30 seconds
+    @State private var timer: Timer? = nil
     
-    init(courseId: UUID, exerciseId: UUID, viewModel: QuestionViewModel? = nil) {
+    
+    init(courseId: UUID, exerciseId: UUID, isTopicExam: Bool, viewModel: QuestionViewModel? = nil) {
         self.courseId = courseId
         self.exerciseId = exerciseId
+        self.isTopicExam = isTopicExam
         self.viewModel = viewModel ?? QuestionViewModel(exerciseId: exerciseId)
     }
     
@@ -39,17 +44,20 @@ struct QuestionView: View {
                             isCorrect: viewModel.isCorrect,
                             onAnswerSelected: { option in
                                 viewModel.selectAnswer(option)
+                                resetTimer() // Stop the timer when an answer is selected
                             },
                             onConnectionAttempted: { leftId, rightId in
                                 viewModel.updateMatchingSelection(leftId: leftId, rightId: rightId)
                             },
                             onValidate: {
                                 viewModel.validateAnswer()
+                                resetTimer() // Stop the timer when validated
                             },
                             onNextQuestion: {
                                 viewModel.nextQuestion()
+                                resetTimer() // Restart timer for the next question
                             },
-                            showingExplanation: $showingExplanation,
+                            isExam: isTopicExam, remainingTime: remainingTime, showingExplanation: $showingExplanation,
                             showingNoExplanationMessage: $showingNoExplanationMessage
                         )
                     } else {
@@ -86,6 +94,15 @@ struct QuestionView: View {
                         await viewModel.fetchQuestions()
                     }
                 }
+                .onChange(of: viewModel.currentQuestion) { _ in
+                    if isTopicExam {
+                        restartTimer() // Restart the timer for each new question
+                    }
+                }
+                .onDisappear {
+                    timer?.invalidate() // Stop the timer when leaving the view
+                }
+
                 .task {
                     if viewModel.quizCompleted {
                         if viewModel.totalQuestions - viewModel.correctAnswers > 3 {
@@ -163,12 +180,14 @@ struct QuestionDisplayView: View {
     let onConnectionAttempted: (String, String) -> Void
     let onValidate: () -> Void
     let onNextQuestion: () -> Void
+    let isExam: Bool
+    let remainingTime: Int
     @Binding var showingExplanation: Bool
     @Binding var showingNoExplanationMessage: Bool
 
     var body: some View {
         VStack {
-            VStack(spacing: 20) {
+            VStack {
                 ProgressBar(
                     progress: Double(viewModel.currentQuestionIndex + 1) / Double(viewModel.totalQuestions),
                     currentValue: viewModel.currentQuestionIndex + 1,
@@ -178,6 +197,15 @@ struct QuestionDisplayView: View {
                     textColor: Theme.white,
                     animated: false
                 )
+                // Display the timer only for exams
+                if isExam {
+                    Text("Time Left: \(remainingTime)s")
+                        .font(.headline)
+                        .padding(8)
+                        .background(Color.red.opacity(0.8))
+                        .foregroundColor(.white)
+                        .cornerRadius(8)
+                }
                 QuestionComponent(
                     question: question,
                     onAnswerSelected: { option in
@@ -215,7 +243,9 @@ struct QuestionDisplayView: View {
 
     private var answeredButtons: some View {
         HStack(spacing: 16) {
-            explanationButton
+            if !isExam { // Only show the explanation button if it's not an exam
+                explanationButton
+            }
             nextQuestionButton
         }
         .padding(.bottom, 14)
@@ -223,27 +253,27 @@ struct QuestionDisplayView: View {
     }
 
     private var explanationButton: some View {
-        Button(action: {
-            if question.explanation == nil {
-                showingNoExplanationMessage = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    showingNoExplanationMessage = false
-                }
-            } else {
-                showingExplanation.toggle()
-            }
-        }) {
-            Text(showingExplanation ? "Close Explanation" : "See Explanation")
-                .font(.title3)
-                .padding(.vertical, 10)
-                .padding(.horizontal, 30)
-                .frame(minHeight: 80)
-                .background(question.explanation == nil ? Color.gray : Theme.green)
-                .cornerRadius(8)
-        }
-        .frame(maxWidth: .infinity)
-        .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2)
-    }
+           Button(action: {
+               if question.explanation == nil {
+                   showingNoExplanationMessage = true
+                   DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                       showingNoExplanationMessage = false
+                   }
+               } else {
+                   showingExplanation.toggle()
+               }
+           }) {
+               Text(showingExplanation ? "Close Explanation" : "See Explanation")
+                   .font(.title3)
+                   .padding(.vertical, 10)
+                   .padding(.horizontal, 30)
+                   .frame(minHeight: 80)
+                   .background(question.explanation == nil ? Color.gray : Theme.green)
+                   .cornerRadius(8)
+           }
+           .frame(maxWidth: .infinity)
+           .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2)
+       }
 
     private var nextQuestionButton: some View {
         Button(action: {
@@ -275,5 +305,39 @@ struct QuestionDisplayView: View {
         .padding(.bottom)
         .shadow(color: Color.black.opacity(0.2), radius: 4, x: 2, y: 2)
     }
-    
 }
+extension QuestionView {
+    private func startTimer() {
+        resetTimer()
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            if remainingTime > 0 {
+                remainingTime -= 1
+            } else {
+                timer?.invalidate()
+                handleTimeOut()
+            }
+        }
+    }
+    
+    private func resetTimer() {
+        timer?.invalidate()
+        remainingTime = 30
+    }
+    
+    private func handleTimeOut() {
+        // If the user hasn't selected an answer, mark it wrong
+        if !viewModel.isAnswered {
+            viewModel.validateAnswer()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { //automatically go to next question if no answer
+            viewModel.nextQuestion()
+            restartTimer()
+        }
+    }
+    
+    private func restartTimer() {
+        resetTimer()
+        startTimer()
+    }
+}
+
