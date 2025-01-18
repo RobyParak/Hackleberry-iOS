@@ -99,28 +99,6 @@ class AuthService: AuthServiceAPI {
         }
     }
 
-//    func refreshToken(dto: RefreshTokenDTO, completion: @escaping (Result<RefreshTokenResponseDTO, Error>) -> Void) {
-//        let endpoint = "\(authPath)refresh"
-//        guard let url = networkClient.createUrl(for: endpoint) else {
-//            completion(.failure(NetworkError.invalidUrl))
-//            return
-//        }
-//
-//        var request = URLRequest(url: url)
-//        request.httpMethod = "POST"
-//        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-//
-//        do {
-//            let jsonData = try JSONEncoder().encode(dto)
-//            request.httpBody = jsonData
-//        } catch {
-//            completion(.failure(NetworkError.encodingError))
-//            return
-//        }
-//
-//        networkClient.performRequest(request: request, completion: completion)
-//    }
-
     func forgotPassword(email: String, completion: @escaping (Result<Void, Error>) -> Void) {
         let endpoint = "\(authPath)forgot-password"
         guard let url = networkClient.createUrl(for: endpoint) else {
@@ -144,4 +122,35 @@ class AuthService: AuthServiceAPI {
             completion(result.map { _ in () })
         }
     }
+    
+    func refreshToken(refreshToken: String, completion: @escaping (Result<LoginResponseDTO, Error>) -> Void) {
+            let endpoint = "\(authPath)refresh-token"
+            guard let url = networkClient.createUrl(for: endpoint) else {
+                completion(.failure(NetworkError.invalidUrl))
+                return
+            }
+
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+            let body = ["refreshToken": refreshToken]
+            do {
+                request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
+            } catch {
+                completion(.failure(NetworkError.encodingError))
+                return
+            }
+
+            networkClient.performRequest(request: request) { (result: Result<LoginResponseDTO, Error>) in
+                switch result {
+                case .success(let response):
+                    print("Token refresh successful")
+                    completion(.success(response))
+                case .failure(let error):
+                    print("Token refresh failed with error: \(error.localizedDescription)")
+                    completion(.failure(error))
+                }
+            }
+        }
 }

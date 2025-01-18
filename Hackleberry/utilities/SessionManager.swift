@@ -11,29 +11,34 @@ class SessionManager: ObservableObject {
     @Published var isLoggedIn: Bool = false
     
     static let shared = SessionManager() // Singleton
-    
+    private let authService: AuthService
     private let service = "hackleberry.service"
-    private let account = "userAccount"
+    private let jwtAccount = "jwtAccount"
+    private let refreshTokenAccount = "refreshTokenAccount"
     
     private init() {
-        // Attempt to load the stored JWT from Keychain
-        if let storedToken = retrieveTokenFromKeychain() {
+        self.jwtToken = nil
+        self.isLoggedIn = false
+        self.authService = AuthService()
+        if let storedToken = retrieveTokenFromKeychain(account: jwtAccount) {
             self.jwtToken = storedToken
             self.isLoggedIn = true
         }
     }
     
-    func logIn(jwtToken: String) {
+    func logIn(jwtToken: String, refreshToken: String) {
         self.jwtToken = jwtToken
         self.isLoggedIn = true
-        saveTokenToKeychain(jwtToken: jwtToken)
+        saveTokenToKeychain(jwtToken: jwtToken, account: jwtAccount)
+        saveTokenToKeychain(jwtToken: refreshToken, account: refreshTokenAccount)
     }
     
     func logOut() {
         self.jwtToken = nil
         self.isLoggedIn = false
-        clearKeychain()
-        print("User logged out due to invalid token.")
+        clearKeychain(account: jwtAccount)
+        clearKeychain(account: refreshTokenAccount)
+        print("User logged out.")
     }
     
     func isTokenValid() -> Bool {
@@ -42,13 +47,34 @@ class SessionManager: ObservableObject {
         return Date() < expirationDate
     }
     
-    func validateSession() {
-        if !isTokenValid() {
+    func validateSession(completion: @escaping () -> Void) {
+        if isTokenValid() {
+            completion()
+        } else if let refreshToken = retrieveTokenFromKeychain(account: refreshTokenAccount) {
+            refreshAccessToken(refreshToken: refreshToken, completion: completion)
+        } else {
             logOut()
         }
     }
     
-    private func saveTokenToKeychain(jwtToken: String) {
+    private func refreshAccessToken(refreshToken: String, completion: @escaping () -> Void) {
+        // Replace with your API call to refresh the token
+        authService.refreshToken(refreshToken: refreshToken) { [weak self] result in
+            guard let self = self else { return }
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let response):
+                    self.logIn(jwtToken: response.accessToken, refreshToken: response.refreshToken)
+                    completion()
+                case .failure(let error):
+                    self.logOut()
+                    print("Failed to refresh token: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+    
+    private func saveTokenToKeychain(jwtToken: String, account: String) {
         let data = jwtToken.data(using: .utf8)!
         let query = [
             kSecClass: kSecClassGenericPassword,
@@ -62,7 +88,7 @@ class SessionManager: ObservableObject {
         SecItemAdd(query, nil)
     }
     
-    private func retrieveTokenFromKeychain() -> String? {
+    private func retrieveTokenFromKeychain(account: String) -> String? {
         let query = [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
@@ -80,7 +106,7 @@ class SessionManager: ObservableObject {
         return nil
     }
     
-    private func clearKeychain() {
+    private func clearKeychain(account: String) {
         let query = [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
@@ -116,6 +142,7 @@ class SessionManager: ObservableObject {
             return nil
         }
     }
+    
     func getStudentID() -> String? {
         guard let payload = decodeJWT() else { return nil }
         return payload["sub"] as? String
