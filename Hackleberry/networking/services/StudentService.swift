@@ -30,11 +30,6 @@ class StudentService: StudentServiceApi {
             request.httpMethod = "GET"
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add refreshed token to header
             
-            // Log request details
-            print("Debug: Fetching student by ID: \(id)")
-            print("Debug: Request URL: \(url)")
-            print("Debug: Authorization Header Included: \(request.allHTTPHeaderFields?["Authorization"] != nil)")
-            
             // Perform the network request
             self.networkClient.performRequest(request: request) { (result: Result<Student, Error>) in
                 // Debugging response

@@ -124,7 +124,7 @@ class AuthService: AuthServiceAPI {
     }
     
     func refreshToken(refreshToken: String, completion: @escaping (Result<LoginResponseDTO, Error>) -> Void) {
-            let endpoint = "\(authPath)refresh-token"
+            let endpoint = "\(authPath)refresh"
             guard let url = networkClient.createUrl(for: endpoint) else {
                 completion(.failure(NetworkError.invalidUrl))
                 return
