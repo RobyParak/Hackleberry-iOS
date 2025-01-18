@@ -28,21 +28,9 @@ class StudentService: StudentServiceApi {
             
             var request = URLRequest(url: url)
             request.httpMethod = "GET"
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add refreshed token to header
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             
-            // Perform the network request
-            self.networkClient.performRequest(request: request) { (result: Result<Student, Error>) in
-                // Debugging response
-                switch result {
-                case .success(let student):
-                    print("Debug: Successfully fetched student: \(student)")
-                case .failure(let error):
-                    print("Debug: Failed to fetch student with ID: \(id) - Error: \(error)")
-                }
-                
-                // Pass the result to the original completion handler
-                completion(result)
-            }
+            self.networkClient.performRequest(request: request, completion: completion)
         }
     }
 

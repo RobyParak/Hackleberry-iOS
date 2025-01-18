@@ -58,22 +58,28 @@ class SessionManager: ObservableObject {
     }
     
     private func refreshAccessToken(refreshToken: String, completion: @escaping () -> Void) {
-        // Replace with your API call to refresh the token
-        authService.refreshToken(refreshToken: refreshToken) { [weak self] result in
+        guard let userId = getStudentID() else {
+            print("Error: Unable to retrieve user ID for token refresh.")
+            logOut()
+            return
+        }
+
+        authService.refreshToken(refreshToken: refreshToken, userId: userId) { [weak self] result in
             guard let self = self else { return }
             DispatchQueue.main.async {
                 switch result {
                 case .success(let response):
                     self.logIn(jwtToken: response.accessToken, refreshToken: response.refreshToken)
+                    print("Token refresh successful. New JWT and refresh token stored.")
                     completion()
                 case .failure(let error):
-                    self.logOut()
                     print("Failed to refresh token: \(error.localizedDescription)")
+                    self.logOut()
                 }
             }
         }
     }
-    
+
     private func saveTokenToKeychain(jwtToken: String, account: String) {
         let data = jwtToken.data(using: .utf8)!
         let query = [
