@@ -18,17 +18,18 @@ struct HackleberryApp: App {
 
 struct RootView: View {
     @EnvironmentObject var sessionManager: SessionManager
-    
+
     var body: some View {
-        Group {
-            if sessionManager.isLoggedIn {
-                LandingPageView()
-                    .environmentObject(LandingPageViewModel(sessionManager: sessionManager))
-            } else {
-                NavigationView {
+        NavigationStack {
+            Group {
+                if sessionManager.isLoggedIn {
+                    LandingPageView()
+                        .environmentObject(LandingPageViewModel(sessionManager: sessionManager))
+                } else {
                     LoginView()
                 }
             }
         }
     }
 }
+

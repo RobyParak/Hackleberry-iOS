@@ -10,7 +10,6 @@ struct LandingPageView: View {
     @StateObject private var enrolledClassViewModel = EnrolledClassViewModel()
     
     var body: some View {
-        NavigationView {
             VStack {
                 if let student = landingPageViewModel.student {
                     // Profile Icon
@@ -51,5 +50,4 @@ struct LandingPageView: View {
             .applyHackleberryTheme()
             .navigationBarHidden(true)
         }
-    }
 }

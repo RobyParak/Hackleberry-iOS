@@ -89,7 +89,8 @@ struct EndExerciseViewPass: View {
                     
                     NavigationLink(
                         destination: LandingPageView()
-                            .environmentObject(landingPageViewModel)
+                            .environmentObject(SessionManager.shared)
+                            .environmentObject(LandingPageViewModel(sessionManager: SessionManager.shared))
                     ) {
                         Text("Next")
                             .font(.title3)
