@@ -21,16 +21,24 @@ struct ProgressBar: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 10)
-                        .frame(height: 12)
-                        .foregroundColor(backgroundColor)
+                    GeometryReader { geometry in
+                        RoundedRectangle(cornerRadius: 10)
+                            .frame(height: 12)
+                            .foregroundColor(backgroundColor)
 
-                    RoundedRectangle(cornerRadius: 10)
-                        .frame(width: animatedProgress * (UIScreen.main.bounds.width * 0.85), height: 12)
-                        .foregroundColor(progressColor)
-                        .animation(animated ? .easeOut(duration: 0.8) : .none, value: animatedProgress) // Conditional animation
+                        RoundedRectangle(cornerRadius: 10)
+                            .frame(
+                                width: animatedProgress * geometry.size.width,
+                                height: 12
+                            )
+                            .foregroundColor(progressColor)
+                            .animation(animated ? .easeOut(duration: 0.6) : .none, value: animatedProgress)
+                    }
                 }
+                .frame(height: 12) // Fixed height for the progress bar
+                
                 Spacer()
+                
                 Text("\(currentValue)/\(maxValue)")
                     .font(.subheadline)
                     .foregroundColor(textColor)
@@ -42,10 +50,11 @@ struct ProgressBar: View {
             animatedProgress = CGFloat(progress)
         }
         .onChange(of: progress) { newValue in
-            animatedProgress = CGFloat(newValue) 
+            animatedProgress = CGFloat(newValue)
         }
     }
 }
+
 
 extension View {
     func `if`<Content: View>(

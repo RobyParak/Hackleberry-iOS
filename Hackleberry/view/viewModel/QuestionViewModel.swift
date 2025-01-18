@@ -199,4 +199,11 @@ class QuestionViewModel: ObservableObject {
             }
         }
     }
+    var shouldNavigateToFailed: Bool {
+        quizCompleted && (totalQuestions - correctAnswers > 3)
+    }
+
+    var shouldNavigateToPassed: Bool {
+        quizCompleted && (totalQuestions - correctAnswers <= 3)
+    }
 }

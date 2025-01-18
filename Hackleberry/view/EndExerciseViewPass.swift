@@ -6,6 +6,7 @@
 import SwiftUI
 
 struct EndExerciseViewPass: View {
+    let courseId: UUID
     //let response: StudentStatResponseDTO
     @EnvironmentObject var landingPageViewModel: LandingPageViewModel
     
@@ -74,7 +75,7 @@ struct EndExerciseViewPass: View {
                     .padding(.top, geometry.size.height * 0.02)
                 
                 VStack(spacing: geometry.size.height * 0.02) {
-                    NavigationLink(destination: LeaderboardView(viewModel: LeaderboardViewModel(courseID: UUID()))) {
+                    NavigationLink(destination: LeaderboardView(courseId: courseId,viewModel: LeaderboardViewModel(courseId: UUID()))) {
                         HStack {
                             Image("leaderboard")
                                 .foregroundColor(Theme.orange)
@@ -88,7 +89,8 @@ struct EndExerciseViewPass: View {
                     
                     NavigationLink(
                         destination: LandingPageView()
-                            .environmentObject(landingPageViewModel)
+                            .environmentObject(SessionManager.shared)
+                            .environmentObject(LandingPageViewModel(sessionManager: SessionManager.shared))
                     ) {
                         Text("Next")
                             .font(.title3)
@@ -123,7 +125,7 @@ struct EndExerciseViewPass_Previews: PreviewProvider {
         mockLandingPageViewModel.isPartOfGroup = true // Mock group status
         
         return NavigationView {
-            EndExerciseViewPass()
+            EndExerciseViewPass(courseId: UUID())
                 .environmentObject(mockLandingPageViewModel)
                 .environmentObject(sessionManager)
         }

@@ -40,7 +40,7 @@ struct EnrolledClassView: View {
                 .bold()
                 .padding(.top, 16)
             
-            VStack {
+            VStack(alignment: .leading) {
                 ForEach(viewModel.courses) { course in
                     NavigationLink(destination: CourseView(courseId: course.id)) {
                         VStack {
@@ -49,27 +49,24 @@ struct EnrolledClassView: View {
                                 .font(.body)
                                 .bold()
                                 .foregroundColor(Theme.white)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            // Progress bar
+                            
                             ProgressBar(
-                                progress: 0.94, // Mocked progress
-                                currentValue: 94, // Mocked current value
-                                maxValue: 100, // Mocked maximum value
+                                progress: 25.0 / 50.0, // Correctly mocked progress (50%)
+                                currentValue: 25, // Mocked current value
+                                maxValue: 50, // Mocked maximum value
                                 backgroundColor: Theme.darkerWhite,
                                 progressColor: Theme.orange,
                                 textColor: Theme.white,
                                 animated: true
                             )
-                            .frame(width: UIScreen.main.bounds.width * 0.5) 
                         }
                         .padding()
-                        .frame(width: UIScreen.main.bounds.width * 0.75) // Fixed width (75% of screen)
                         .background(Color.blue)
                         .cornerRadius(8)
                     }
-                    .frame(maxWidth: .infinity, alignment: .center)
                 }
             }
+            .frame(width: UIScreen.main.bounds.width * 0.75) // Fixed width (75% of screen)
             .padding(.top, 16)
         }
         .navigationBarBackButtonHidden(true) // Disable back navigation

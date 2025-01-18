@@ -21,8 +21,13 @@ class CourseService: CourseServiceApi {
             return
         }
 
+        guard let token = SessionManager.shared.jwtToken else {
+            completion(.failure(NetworkError.unauthorized))
+            return
+        }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         
         networkClient.performRequest(request: request, completion: completion)
     }

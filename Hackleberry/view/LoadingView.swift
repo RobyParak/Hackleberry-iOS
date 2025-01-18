@@ -13,11 +13,6 @@ struct LoadingView: View {
             Theme.gradientBackground
                           .edgesIgnoringSafeArea(.all)
             VStack(spacing: 20) {
-                Image("mascot")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 150, height: 150)
-                    .shadow(radius: 4)
                 DynamicSpeechBubble {
                     Text(message)
                         .font(.headline)
@@ -27,6 +22,12 @@ struct LoadingView: View {
                         .background(Theme.white)
                         .cornerRadius(8)
                 }
+                    Image("mascot")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 150, height: 150)
+                        .shadow(radius: 4)
+                            
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle())
                     .scaleEffect(1.5)

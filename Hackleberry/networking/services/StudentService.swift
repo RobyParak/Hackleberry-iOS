@@ -12,37 +12,65 @@ class StudentService: StudentServiceApi {
     }
     
     func fetchStudentById(id: UUID, completion: @escaping (Result<Student, Error>) -> Void) {
-        guard let url = networkClient.createUrl(for: "students/\(id.uuidString.lowercased())") else {
-            completion(.failure(NetworkError.invalidUrl))
-            return
+        // Validate session and ensure token is refreshed if necessary
+        SessionManager.shared.validateSession {
+            guard let token = SessionManager.shared.jwtToken else {
+                print("Error: Unauthorized - Token is still missing after validation.")
+                completion(.failure(NetworkError.unauthorized))
+                return
+            }
+            
+            guard let url = self.networkClient.createUrl(for: "students/\(id.uuidString.lowercased())") else {
+                print("Error: Invalid URL for student ID: \(id)")
+                completion(.failure(NetworkError.invalidUrl))
+                return
+            }
+            
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            
+            self.networkClient.performRequest(request: request, completion: completion)
         }
-        // Ensure JWT token is available
-        guard let token = SessionManager.shared.jwtToken else {
-            completion(.failure(NetworkError.unauthorized))
-            return
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
-        
-        networkClient.performRequest(request: request, completion: completion)
     }
+
     
     func fetchStudentCourses(id: UUID, completion: @escaping (Result<[Course], Error>) -> Void) {
         guard let url = networkClient.createUrl(for: "students/\(id.uuidString)/courses") else {
+            print("Error: Invalid URL for student ID: \(id)")
             completion(.failure(NetworkError.invalidUrl))
             return
         }
+        
         // Ensure JWT token is available
         guard let token = SessionManager.shared.jwtToken else {
+            print("Error: Unauthorized - Missing JWT token for student ID: \(id)")
             completion(.failure(NetworkError.unauthorized))
             return
         }
+        
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         
-        networkClient.performRequest(request: request, completion: completion)
+        // Log the request details
+        print("Debug: Starting request to fetch courses for student ID: \(id)")
+        print("Debug: Request URL: \(url)")
+        print("Debug: Authorization Header Included: \(request.allHTTPHeaderFields?["Authorization"] != nil)")
+        
+        // Perform the network request
+        networkClient.performRequest(request: request) { (result: Result<[Course], Error>) in
+            // Debugging response
+            switch result {
+            case .success(let courses):
+                print("Debug: Successfully fetched \(courses.count) courses for student ID: \(id)")
+            case .failure(let error):
+                print("Debug: Failed to fetch courses for student ID: \(id) - Error: \(error)")
+            }
+            
+            // Pass the result to the original completion handler
+            completion(result)
+        }
     }
     
     func updateStudent(id: UUID, student: PutStudentDTO, completion: @escaping (Result<Student, Error>) -> Void) {
