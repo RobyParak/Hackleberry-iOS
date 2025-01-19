@@ -230,6 +230,9 @@ struct StudentProfileView: View {
             .navigationBarTitleDisplayMode(.inline)
             .applyHackleberryTheme()
         }
+        .overlay {
+            JoinClassOverlay(isPresented: $isJoinClassOverlayPresented) 
+        }
         .edgesIgnoringSafeArea(.bottom)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

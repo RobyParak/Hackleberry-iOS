@@ -196,7 +196,7 @@ struct QuestionDisplayView: View {
                     progressColor: Theme.green,
                     textColor: Theme.white,
                     animated: false
-                )
+                ).padding(.top)
                 // Display the timer only for exams
                 if isExam {
                     Text("Time Left: \(remainingTime)s")

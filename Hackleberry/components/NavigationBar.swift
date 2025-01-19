@@ -10,6 +10,7 @@ struct NavigationBar: View {
     let onStreakOverlayOpen: () -> Void
     let onBossHpOverlayOpen: () -> Void
     let currentCourse: String
+    @State private var isBossHpOverlayVisible: Bool = false 
 
     var body: some View {
         HStack(spacing: 16) {
@@ -31,10 +32,17 @@ struct NavigationBar: View {
             NavigationItem(
                 iconName: "virus_medium",
                 label: "Boss HP",
-                onClick: onBossHpOverlayOpen
+                onClick: {
+                    withAnimation {
+                        isBossHpOverlayVisible = true
+                    }
+                }
             )
         }
         .padding(16)
+        if isBossHpOverlayVisible {
+            BossHpOverlay(isVisible: $isBossHpOverlayVisible)
+        }
     }
 
     private func courseIconName(for course: String) -> String {
