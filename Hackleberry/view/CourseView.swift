@@ -7,6 +7,7 @@ import SwiftUI
 
 struct CourseView: View {
     let courseId : UUID
+    let courses: [Course]
     @State private var course: Course?
     @State private var modules: [Module] = []
     @State private var selectedModuleId: UUID?
@@ -25,15 +26,13 @@ struct CourseView: View {
                     navigateToLeaderboard = true // Trigger navigation
                 },
                 onCourseOverlayOpen: {
-                    print("Course Overlay Opened")
                 },
                 onStreakOverlayOpen: {
-                    print("Streak Overlay Opened")
                 },
                 onBossHpOverlayOpen: {
-                    print("Boss HP Overlay Opened")
                 },
-                currentCourse: course?.programmingLanguage ?? "" // No default, empty string if nil, the nav bar had a default icon as backup.
+                currentCourse: course?.programmingLanguage ?? "", // No default, empty string if nil, the nav bar had a default icon as backup.
+                courses: courses
             )
             
             // NavigationLink for LeaderboardView
