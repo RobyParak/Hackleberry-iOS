@@ -74,9 +74,10 @@ struct CourseView: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity, minHeight: buttonHeight)
                                 .foregroundColor(Theme.white)
-                                .background(Color.blue)
+                                .background(module.isLocked ? Color.gray.opacity(0.7) : Color.blue)
                                 .cornerRadius(8)
                         }
+                        .disabled(module.isLocked) // Disable button if module is locked
                     }
                 }
                 .padding()

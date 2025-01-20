@@ -10,6 +10,7 @@ struct Module: Codable {
     let courseId: UUID
     let order: Int
     let topicIds: [UUID]
+    let isLocked: Bool
 
     // Static mapping function
     static func mapModule(from dto: ModuleResponseDTO) -> Module {
@@ -18,7 +19,8 @@ struct Module: Codable {
             name: dto.name,
             courseId: UUID(uuidString: dto.courseId) ?? UUID(),
             order: dto.order,
-            topicIds: dto.topicIds.compactMap { UUID(uuidString: $0) }
+            topicIds: dto.topicIds.compactMap { UUID(uuidString: $0) },
+            isLocked: dto.isLocked 
         )
     }
 }
