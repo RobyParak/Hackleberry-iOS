@@ -12,7 +12,7 @@ struct AchievementPopupView: View {
     var body: some View {
         if isVisible {
             VStack(spacing: 16) {
-                AsyncImage(url: URL(string: achievement.imageUrl)) { image in
+                AsyncImage(url: URL(string: achievement.fileUrl)) { image in
                     image
                         .resizable()
                         .scaledToFit()

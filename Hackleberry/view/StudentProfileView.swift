@@ -157,9 +157,9 @@ struct StudentProfileView: View {
                                 .padding(.leading, 40)
                             
                             ProgressBar(
-                                progress: Double(stats.totalXP) / Double(stats.xpToNextLevel),
+                                progress: Double(stats.totalXP) / Double(stats.totalXP + stats.xpToNextLevel),
                                 currentValue: stats.totalXP,
-                                maxValue: stats.xpToNextLevel,
+                                maxValue: stats.totalXP + stats.xpToNextLevel,
                                 backgroundColor: Color.gray.opacity(0.2),
                                 progressColor: Color.purple,
                                 textColor: Color.white,
@@ -185,36 +185,51 @@ struct StudentProfileView: View {
                             .padding(.leading, 40)
                             .padding(.top, 8)
                             
-                            VStack(alignment: .leading, spacing: 12) {
-                                Text("Your Achievements:")
-                                    .font(.title3)
-                                    .foregroundColor(Theme.white)
-                                
-                                if viewModel.studentAchivements.isEmpty {
-                                    Text("No achievements yet")
-                                        .font(.subheadline)
-                                        .foregroundColor(Theme.darkerWhite)
-                                        .padding(.bottom, 16)
-
-                                } else {
-                                    AchievementsGridView(
-                                        selectedAchievement: $selectedAchievement,
-                                        achievements: viewModel.studentAchivements
-                                    )
-                                    .padding(.bottom, 16)
-                                }
-                            }
-                            .padding(.leading, 40)
-                            .padding(.top, 16)
                         }
+                        
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Your Achievements:")
+                                .font(.title3)
+                                .foregroundColor(Theme.white)
+                            
+                            if viewModel.studentAchivements.isEmpty {
+                                Text("No achievements yet")
+                                    .font(.subheadline)
+                                    .foregroundColor(Theme.darkerWhite)
+                                    .padding(.bottom, 16)
+                            } else {
+                                AchievementsGridView(
+                                    selectedAchievement: $selectedAchievement,
+                                    achievements: viewModel.studentAchivements
+                                )
+                                .padding(.bottom, 16)
+                            }
+                        }
+                        .padding(.horizontal, 40)
                         .padding(.top)
-                        .padding(.leading, 40)
+                        
                     } else if viewModel.showError {
                         Text(viewModel.errorMessage ?? "An error occurred.")
                             .foregroundColor(.red)
                     } else {
                         LoadingView(message: "Loading your personal data...\nHang on tight!")
                     }
+                }
+                VStack(spacing: 0) {
+                    Button(action: {
+                        viewModel.logOut(id: studentId)
+                    }) {
+                        Text("Log Out")
+                            .font(.headline)
+                            .padding()
+                            .frame(height: standardHeight)
+                            .frame(maxWidth: .infinity)
+                            .background(Theme.purple)
+                            .foregroundColor(Theme.white)
+                            .cornerRadius(8)
+                    }
+                    .padding(.horizontal, 40)
+                    .padding(.bottom, 20)
                 }
             }
             .refreshable {
@@ -231,7 +246,7 @@ struct StudentProfileView: View {
             .applyHackleberryTheme()
         }
         .overlay {
-            JoinClassOverlay(isPresented: $isJoinClassOverlayPresented) 
+            JoinClassOverlay(isPresented: $isJoinClassOverlayPresented)
         }
         .edgesIgnoringSafeArea(.bottom)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -246,7 +261,7 @@ struct AchievementsGridView: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 16)], spacing: 16) {
             ForEach(achievements, id: \.name) { achievement in
                 VStack {
-                    AsyncImage(url: URL(string: achievement.imageUrl)) { image in
+                    AsyncImage(url: URL(string: achievement.fileUrl)) { image in
                         image
                             .resizable()
                             .scaledToFit()

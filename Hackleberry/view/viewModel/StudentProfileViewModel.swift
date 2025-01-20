@@ -15,6 +15,7 @@ class StudentProfileViewModel: ObservableObject {
     
     private let studentService = StudentService()
     private let profanityChecker = ProfanityChecker()
+    private let authService = AuthService()
     
     func loadStudentData(id: UUID) {
         getStudentById(id: id)
@@ -115,6 +116,22 @@ class StudentProfileViewModel: ObservableObject {
             
             // Default to false (no profanity) if `containsProfanity` is nil.
             completion(containsProfanity ?? false, nil)
+        }
+    }
+    
+    func logOut(id: UUID) {
+        authService.logout(userId: id.uuidString) { [weak self] result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success:
+                    print("Logout successful")
+                    SessionManager.shared.logOut()
+                case .failure(let error):
+                    print("Logout failed: \(error.localizedDescription)")
+                    // Optionally handle logout failure gracefully
+                    SessionManager.shared.logOut()
+                }
+            }
         }
     }
 }
