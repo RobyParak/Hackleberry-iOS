@@ -36,7 +36,7 @@ enum QuestionTypeEnums: Decodable {
     }
 }
 
-enum Question: Decodable, Identifiable {
+enum Question: Decodable, Identifiable, Equatable {
     var id: String {
         switch self {
         case .multipleChoiceQuestion(let id, _, _, _, _, _):
@@ -287,5 +287,74 @@ extension Question {
         default:
             return nil
         }
+    }
+}
+extension Option: Equatable {
+    static func == (lhs: Option, rhs: Option) -> Bool {
+        return lhs.id == rhs.id &&
+               lhs.text == rhs.text &&
+               lhs.isCorrect == rhs.isCorrect &&
+               lhs.codeBlockFinder == rhs.codeBlockFinder &&
+               lhs.answerType == rhs.answerType
+    }
+}
+extension Question {
+    static func == (lhs: Question, rhs: Question) -> Bool {
+        switch (lhs, rhs) {
+        case let (.multipleChoiceQuestion(id1, explanation1, codeBlockText1, questionText1, answers1, type1),
+                  .multipleChoiceQuestion(id2, explanation2, codeBlockText2, questionText2, answers2, type2)):
+            return id1 == id2 &&
+                   explanation1 == explanation2 &&
+                   codeBlockText1 == codeBlockText2 &&
+                   questionText1 == questionText2 &&
+                   answers1 == answers2 &&
+                   type1 == type2
+
+        case let (.trueFalseQuestion(id1, questionText1, codeBlockText1, explanation1, answers1, type1),
+                  .trueFalseQuestion(id2, questionText2, codeBlockText2, explanation2, answers2, type2)):
+            return id1 == id2 &&
+                   questionText1 == questionText2 &&
+                   codeBlockText1 == codeBlockText2 &&
+                   explanation1 == explanation2 &&
+                   answers1 == answers2 &&
+                   type1 == type2
+
+        case let (.dropdownQuestion(id1, explanation1, codeBlockText1, options1, type1),
+                  .dropdownQuestion(id2, explanation2, codeBlockText2, options2, type2)):
+            return id1 == id2 &&
+                   explanation1 == explanation2 &&
+                   codeBlockText1 == codeBlockText2 &&
+                   options1 == options2 &&
+                   type1 == type2
+
+        case let (.dragAndDropQuestion(id1, explanation1, codeBlockText1, questionText1, answers1, type1),
+                  .dragAndDropQuestion(id2, explanation2, codeBlockText2, questionText2, answers2, type2)):
+            return id1 == id2 &&
+                   explanation1 == explanation2 &&
+                   codeBlockText1 == codeBlockText2 &&
+                   questionText1 == questionText2 &&
+                   answers1 == answers2 &&
+                   type1 == type2
+
+        case let (.matchingQuestion(id1, explanation1, leftColumnTitle1, rightColumnTitle1, answerOptions1, type1),
+                  .matchingQuestion(id2, explanation2, leftColumnTitle2, rightColumnTitle2, answerOptions2, type2)):
+            return id1 == id2 &&
+                   explanation1 == explanation2 &&
+                   leftColumnTitle1 == leftColumnTitle2 &&
+                   rightColumnTitle1 == rightColumnTitle2 &&
+                   answerOptions1 == answerOptions2 &&
+                   type1 == type2
+
+        default:
+            return false
+        }
+    }
+}
+extension MatchingOption: Equatable {
+    static func == (lhs: MatchingOption, rhs: MatchingOption) -> Bool {
+        return lhs.id == rhs.id &&
+               lhs.text == rhs.text &&
+               lhs.side == rhs.side &&
+               lhs.anotherSideMatchingAnswerId == rhs.anotherSideMatchingAnswerId
     }
 }

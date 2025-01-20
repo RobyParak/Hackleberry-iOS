@@ -117,7 +117,7 @@ class StudentService: StudentServiceApi {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") // Add token to header
-        
+      
         let body = ["joinCode": joinCode]
         do {
             let jsonData = try JSONSerialization.data(withJSONObject: body, options: [])
@@ -126,7 +126,15 @@ class StudentService: StudentServiceApi {
             completion(.failure(NetworkError.encodingError))
             return
         }
-        
+        print("URL: \(request.url?.absoluteString ?? "Invalid URL")")
+          print("HTTP Method: \(request.httpMethod ?? "None")")
+          print("Headers: \(request.allHTTPHeaderFields ?? [:])")
+          if let bodyData = request.httpBody,
+             let bodyString = String(data: bodyData, encoding: .utf8) {
+              print("Body: \(bodyString)")
+          } else {
+              print("Body: None or Encoding Failed")
+          }
         networkClient.performRequest(request: request) { (result: Result<Data, Error>) in
             switch result {
             case .success:

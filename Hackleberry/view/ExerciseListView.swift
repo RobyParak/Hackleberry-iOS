@@ -32,6 +32,7 @@ struct ExerciseListView: View {
                                 NavigationLink(destination: QuestionView(
                                     courseId: courseId,
                                     exerciseId: exercise.id,
+                                    isTopicExam: exercise.isTopicExam,
                                     viewModel: viewModel
                                 )) {
                                     HStack {

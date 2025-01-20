@@ -10,6 +10,7 @@ struct EnrolledClassView: View {
     let student: Student
     
     var body: some View {
+        let courses = viewModel.courses
         ScrollView {
             VStack {
                 DynamicSpeechBubble {
@@ -42,7 +43,7 @@ struct EnrolledClassView: View {
             
             VStack(alignment: .leading) {
                 ForEach(viewModel.courses) { course in
-                    NavigationLink(destination: CourseView(courseId: course.id)) {
+                    NavigationLink(destination: CourseView(courseId: course.id, courses: courses)) {
                         VStack {
                             // Course name
                             Text(course.name)

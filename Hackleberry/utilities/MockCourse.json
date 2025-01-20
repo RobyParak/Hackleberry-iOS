@@ -16,7 +16,7 @@
     },
     {
         "id": "223e4567-e89b-12d3-a456-426614174009",
-        "name": "C# Advanced Concepts",
+        "name": "Programming 3",
         "programmingLanguage": "C#",
         "teacherId": "teacher-uuid-67890",
         "moduleIds": [
@@ -26,5 +26,31 @@
           "223e4567-e89b-12d3-a456-426614174013",
           "223e4567-e89b-12d3-a456-426614174014"
         ]
-    }
+    },
+    {
+        "id": "223e4567-e89b-12d3-a456-426614174098",
+        "name": "Design Patterns",
+        "programmingLanguage": "C#",
+        "teacherId": "teacher-uuid-67890",
+        "moduleIds": [
+          "223e4567-e89b-12d3-a456-426614174015",
+          "223e4567-e89b-12d3-a456-426614174016",
+          "223e4567-e89b-12d3-a456-426614174017",
+          "223e4567-e89b-12d3-a456-426614174018",
+          "223e4567-e89b-12d3-a456-426614174019"
+        ]
+    },
+    {
+        "id": "223e4567-e89b-12d3-a456-426614174888",
+        "name": "Web Dev II",
+        "programmingLanguage": "vue",
+        "teacherId": "teacher-uuid-67890",
+        "moduleIds": [
+          "223e4567-e89b-12d3-a456-426614174025",
+          "223e4567-e89b-12d3-a456-426614174026",
+          "223e4567-e89b-12d3-a456-426614174027",
+          "223e4567-e89b-12d3-a456-426614174028",
+          "223e4567-e89b-12d3-a456-426614174029"
+        ]
+    },
 ]
