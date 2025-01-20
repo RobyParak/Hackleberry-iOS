@@ -9,6 +9,7 @@ struct ModuleRequestDTO: Codable {
     let courseId: String
     let order: Int
     let topicIds: [String]
+    let isLocked: Bool
 }
 
 struct ModuleResponseDTO: Codable {
@@ -17,4 +18,5 @@ struct ModuleResponseDTO: Codable {
     let courseId: String
     let order: Int
     let topicIds: [String]
+    let isLocked: Bool
 }
